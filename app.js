@@ -408,6 +408,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='2.4',VDATE='2026-12-08';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='2.5',VDATE='2026-12-08';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;
 })();
