@@ -90,7 +90,7 @@ function delAll(){var m=gel('gdm'),u=auth.currentUser;if(!u)return;m.textContent
   else{m.textContent='Не вдалося видалити: '+(c||(e&&e.message)||'помилка');m.className='su err'}})}
 function wipe(){applying=true;try{Object.keys(localStorage).filter(function(k){return /^(milen_|mei_consent)/.test(k)}).forEach(function(k){localStorage.removeItem(k)});sessionStorage.removeItem('mei_rl')}catch(e){}location.reload()}
 document.addEventListener('click',function(ev){var p=gel('accm');if(p&&!p.hidden&&!p.contains(ev.target))p.hidden=true});
-function init(){if(!ok()){hideGate();return}try{firebase.initializeApp(window.FBCFG);auth=firebase.auth();db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){hideGate();return}
+function init(){if(!ok()){hideGate();return}try{firebase.initializeApp(window.FBCFG);try{if(window.FBCFG.appCheckKey&&firebase.appCheck){if(/^(localhost|127\.)/.test(location.hostname)&&window.FBCFG.appCheckDebug)self.FIREBASE_APPCHECK_DEBUG_TOKEN=window.FBCFG.appCheckDebug;firebase.appCheck().activate(window.FBCFG.appCheckKey,true)}}catch(e){}auth=firebase.auth();db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){hideGate();return}
  ready=true;render('load');ui();var gi=gel('gin');if(gi)gi.onclick=login;
  gel('gout').onclick=function(){auth.signOut()};gel('gdel').onclick=function(){gel('gdc').hidden=false;gel('gdm').textContent=''};gel('gdn').onclick=function(){gel('gdc').hidden=true};gel('gdy').onclick=delAll;
  auth.getRedirectResult().catch(function(e){gmsg(aerr(e&&e.code,e),1)});
