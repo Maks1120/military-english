@@ -1,0 +1,40 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Зв'язок з оператором — Military English Instructor</title>
+<style>body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:680px;margin:0 auto;padding:24px 18px 48px;color:#1f2a1f;background:#f4f2ea}h1{font-size:24px}h2{font-size:18px;margin-top:26px}a{color:#3f5a1f}
+.note{background:#fff3cd;border:1.5px solid #e0a800;border-radius:12px;padding:10px 14px;font-size:14px;margin:14px 0}
+.card{background:#fff;border:1.5px solid #d9d5c4;border-radius:16px;padding:18px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1.5px solid #d9d5c4;border-radius:12px;background:#fff}
+textarea{min-height:130px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.b{flex:1 1 150px;text-align:center;font:inherit;font-weight:700;padding:12px 16px;border-radius:14px;border:1.5px solid #3f5a1f;background:#fff;color:#1f2a1f;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.b.p{background:#3f5a1f;color:#fff}
+.b:hover{opacity:.9}
+.ct{display:grid;gap:6px;margin:6px 0 0}
+#st{font-size:14px;color:#3f5a1f;min-height:20px;margin-top:10px}</style></head><body>
+<p><a href="./">← До застосунку</a> · <a href="privacy.html">Конфіденційність</a> · <a href="terms.html">Умови</a></p>
+<h1>Зв'язок з оператором</h1>
+<div class="note">Тимчасові контактні дані для тестування. Перед публічним запуском їх буде замінено на справжні.</div>
+<p>З питань щодо ваших даних (доступ, виправлення, видалення), помилок у матеріалах чи співпраці напишіть нам.</p>
+<div class="ct"><div>Електронна пошта: <a id="cm" href="#"></a></div><div>Телефон: <a id="cp" href="#"></a></div></div>
+<h2>Форма звернення</h2>
+<form class="card" id="f" autocomplete="off">
+<label for="n">Ім'я</label><input id="n" placeholder="Як до вас звертатися">
+<label for="e">Ваша пошта або телефон для відповіді</label><input id="e" placeholder="name@example.com">
+<label for="t">Тема</label><select id="t"><option>Питання щодо моїх даних</option><option>Видалення облікового запису</option><option>Помилка в матеріалі</option><option>Пропозиція</option><option>Інше</option></select>
+<label for="m">Повідомлення</label><textarea id="m" placeholder="Опишіть ваше питання"></textarea>
+<div class="row"><button type="button" class="b p" id="bm">Надіслати поштою</button><button type="button" class="b" id="bt">Telegram</button><button type="button" class="b" id="bw">WhatsApp</button></div>
+<div id="st" role="status"></div>
+</form>
+<p style="font-size:13px;color:#555">Кнопки відкривають вашу поштову програму або месенджер із готовим текстом; повідомлення надсилаєте ви самі. Ми не зберігаємо текст цієї форми на сервері.</p>
+<script>
+var CONTACT={email:'contact@example.com',phone:'+380 00 000 00 00',tel:'+380000000000',telegram:'mei_support_placeholder',whatsapp:'380000000000'};
+var $=function(i){return document.getElementById(i)};
+$('cm').textContent=CONTACT.email;$('cm').href='mailto:'+CONTACT.email;$('cp').textContent=CONTACT.phone;$('cp').href='tel:'+CONTACT.tel;
+function txt(){var n=$('n').value.trim(),e=$('e').value.trim(),m=$('m').value.trim();return 'Тема: '+$('t').value+'\n'+(n?'Ім\'я: '+n+'\n':'')+(e?'Контакт для відповіді: '+e+'\n':'')+'\n'+m}
+function chk(){if(!$('m').value.trim()){$('st').textContent='Напишіть текст повідомлення.';return false}return true}
+$('bm').onclick=function(){if(!chk())return;location.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('Military English Instructor: '+$('t').value)+'&body='+encodeURIComponent(txt())};
+$('bw').onclick=function(){if(!chk())return;window.open('https://wa.me/'+CONTACT.whatsapp+'?text='+encodeURIComponent(txt()),'_blank','noopener')};
+$('bt').onclick=function(){if(!chk())return;var t=txt(),go=function(){window.open('https://t.me/'+CONTACT.telegram,'_blank','noopener')};
+ try{navigator.clipboard.writeText(t).then(function(){$('st').textContent='Текст скопійовано. Вставте його в чат Telegram.';go()},function(){$('st').textContent='Скопіюйте текст вручну та вставте в чат Telegram.';go()})}catch(e){$('st').textContent='Скопіюйте текст вручну та вставте в чат Telegram.';go()}};
+</script>
+</body></html>
