@@ -28,7 +28,7 @@ function merge(rd,rt){var out={},lr=+(localStorage.getItem('milen_reset_v1')||0)
   if(m!==undefined)out[k]=m});return out}
 function status(t,err){var e=document.getElementById('syncst');if(e){e.textContent=t;e.className=err?'err':''}var c=document.getElementById('acc');if(c){c.dataset.st=err?'err':/^(Синхронізація|Вхід)/.test(t)?'busy':'ok';c.title=(user?(user.email||'Обліковий запис')+(t?' · '+t:''):'Не авторизовано · натисніть, щоб увійти')}}
 function ui(){var a=document.getElementById('acct');if(!a)return;a.hidden=false;var i=document.getElementById('gin'),o=document.getElementById('gout'),u=document.getElementById('syncu');
- i.hidden=!!user;o.hidden=!user;u.hidden=!user;if(user)u.textContent=(user.displayName?user.displayName+' · ':'')+(user.email||'акаунт');admBtn();var dl=gel('gdel');if(dl)dl.hidden=!user;if(!user){var dc=gel('gdc');if(dc)dc.hidden=true}if(!user)status('');var c=document.getElementById('acc');if(c){c.hidden=false;c.className='acc'+(user?' in':'');var nm=user?(user.displayName||user.email||'?'):'';c.querySelector('.av').innerHTML=user?(user.photoURL?'<img alt="" referrerpolicy="no-referrer" src="'+esc2(user.photoURL)+'">':'<b>'+nm.trim().charAt(0).toUpperCase().replace(/[<>&]/g,'?')+'</b>'):'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>';c.querySelector('.am').textContent=user?(user.displayName||user.email||'акаунт'):'Увійти';c.onclick=function(ev){ev.stopPropagation();var p=gel('accm');if(p)p.hidden=!p.hidden}}}
+ i.hidden=!!user;o.hidden=!user;u.hidden=!user;if(user)u.textContent=(user.displayName?user.displayName+' · ':'')+(user.email||'акаунт');var dl=gel('gdel');if(dl)dl.hidden=!user;if(!user){var dc=gel('gdc');if(dc)dc.hidden=true}if(!user)status('');var c=document.getElementById('acc');if(c){c.hidden=false;c.className='acc'+(user?' in':'');var nm=user?(user.displayName||user.email||'?'):'';c.querySelector('.av').innerHTML=user?(user.photoURL?'<img alt="" referrerpolicy="no-referrer" src="'+esc2(user.photoURL)+'">':'<b>'+nm.trim().charAt(0).toUpperCase().replace(/[<>&]/g,'?')+'</b>'):'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>';c.querySelector('.am').textContent=user?(user.displayName||user.email||'акаунт'):'Увійти';c.onclick=function(ev){ev.stopPropagation();var p=gel('accm');if(p)p.hidden=!p.hidden}}}
 function sync(reload){if(!user||busy||!db)return;busy=true;status('Синхронізація…');
  var ref=db.collection('users').doc(user.uid);
  ref.get().then(function(snap){var d=snap.exists?snap.data():{},rd=d.d||{},rt=d.t||{},m=merge(rd,rt),chL=false,chR=false,k;
@@ -45,31 +45,7 @@ function login(){var pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParam
 var TV='2026-12-08';
 function locConsent(){try{if(localStorage.getItem('mei_consent_v')===TV)return {v:TV,t:+(localStorage.getItem('mei_consent_t')||0)||Date.now()}}catch(e){}return null}
 function setConsent(t){try{localStorage.setItem('mei_consent_v',TV);localStorage.setItem('mei_consent_t',String(t||Date.now()))}catch(e){}}
-function enter(){hideGate();ui();sync(true);probeAdmin()}
-/* ---------- access allowlist (collection "allowed", doc id = lower-case email) ---------- */
-var isAdm=false;
-function lcm(u){return String(u&&u.email||'').trim().toLowerCase()}
-function accFlag(u,v){try{if(v===undefined)return localStorage.getItem('mei_consent_acc')===lcm(u);if(v)localStorage.setItem('mei_consent_acc',lcm(u));else localStorage.removeItem('mei_consent_acc')}catch(e){}}
-function checkAccess(u){render('load');var em=lcm(u);
- u.getIdToken(true).catch(function(){}).then(function(){return db.collection('allowed').doc(em).get()}).then(function(sn){
-  if(sn.exists){accFlag(u,1);checkConsent(u);return}
-  return db.collection('allowed').limit(1).get().then(function(){isAdm=true;accFlag(u,1);checkConsent(u)},function(){accFlag(u,0);render('denied')})
- }).catch(function(e){var c=e&&e.code||'';if((c==='unavailable'||c==='failed-precondition'||!navigator.onLine)&&accFlag(u)){checkConsent(u);return}render('denied',c==='permission-denied'?'':'net')})}
-function probeAdmin(){if(isAdm){admBtn();return}try{if(sessionStorage.getItem('mei_adm')==='0'){return}}catch(e){}
- db.collection('allowed').limit(1).get().then(function(){isAdm=true;admBtn()},function(){try{sessionStorage.setItem('mei_adm','0')}catch(e){}})}
-function admBtn(){var b=gel('gadm');if(b)b.hidden=!(user&&isAdm)}
-function admOpen(){var p=gel('accm');if(p)p.hidden=true;var o=gel('adm');if(!o){o=document.createElement('div');o.id='adm';document.body.appendChild(o)}
- o.hidden=false;o.innerHTML='<div class="gbox admbox"><h1>Дозволені пошти</h1><p class="gs">Увійти й користуватися хмарою можуть лише ці адреси.</p><textarea id="adma" class="inp" rows="2" placeholder="name@gmail.com (можна кілька через кому або з нового рядка)"></textarea><div class="gerr" id="admm"></div><button class="btn pri" id="admadd">Додати</button><div id="admc" class="su"></div><div id="adml" class="adml">Завантаження…</div><button class="btn" id="admx">Закрити</button></div>';
- gel('admx').onclick=function(){o.hidden=true};
- gel('admadd').onclick=function(){var m=gel('admm'),raw=gel('adma').value.split(/[\s,;]+/).map(function(x){return x.trim().toLowerCase()}).filter(Boolean),bad=raw.filter(function(x){return !/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(x)});
-  if(!raw.length){m.textContent='Введіть адресу.';m.className='gerr';return}if(bad.length){m.textContent='Некоректно: '+bad.join(', ');m.className='gerr';return}
-  m.textContent='Збереження…';m.className='gerr gok';var b=db.batch();raw.forEach(function(x){b.set(db.collection('allowed').doc(x),{a:Date.now(),by:lcm(user)})});
-  b.commit().then(function(){gel('adma').value='';m.textContent='Додано: '+raw.length;m.className='gerr gok';admList()}).catch(function(e){m.textContent='Не вдалося: '+(e&&e.code||e&&e.message);m.className='gerr'})};
- admList()}
-function admList(){var l=gel('adml');if(!l)return;db.collection('allowed').get().then(function(q){var a=[];q.forEach(function(d){a.push(d.id)});a.sort();gel('admc').textContent='Усього: '+a.length;
-  l.innerHTML=a.length?a.map(function(x){return '<div class="admr"><span>'+esc2(x)+'</span><button class="btn" data-e="'+esc2(x)+'" aria-label="Видалити">✕</button></div>'}).join(''):'<p class="gs">Список порожній.</p>';
-  Array.prototype.forEach.call(l.querySelectorAll('button[data-e]'),function(b){b.onclick=function(){var e=b.getAttribute('data-e');if(e===lcm(user)){gel('admm').textContent='Свою адресу видаляти не потрібно: адмін має доступ завжди.';gel('admm').className='gerr';return}b.disabled=true;db.collection('allowed').doc(e).delete().then(admList).catch(function(er){gel('admm').textContent='Не вдалося: '+(er&&er.code||'');gel('admm').className='gerr';b.disabled=false})}})
- }).catch(function(e){l.textContent='Помилка: '+(e&&e.code||e&&e.message)})}
+function enter(){hideGate();ui();sync(true)}
 function checkConsent(u){if(locConsent()){enter();return}
  db.collection('users').doc(u.uid).get().then(function(sn){var c=sn.exists&&sn.data().c;if(c&&c.v===TV){setConsent(c.t);enter()}else render('consent')}).catch(function(){render('consent')})}
 function ckHtml(){return '<label class="gck"><input type="checkbox" id="gc"><span>Я прочитав(ла) і погоджуюся з <a href="terms.html" target="_blank" rel="noopener">Умовами користування</a> та <a href="privacy.html" target="_blank" rel="noopener">Політикою конфіденційності</a></span></label>'}
@@ -84,11 +60,9 @@ function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&am
 function render(view,pref){var g=gel('gate');if(!g)return;g.hidden=false;var pv='<p class="gs" style="margin:12px 0 0;font-size:13px"><a href="terms.html" target="_blank" rel="noopener">Умови</a> · <a href="privacy.html" target="_blank" rel="noopener">Конфіденційність</a> · <a href="contact.html" target="_blank" rel="noopener">Зв\'язок з оператором</a></p>';var logo=(document.querySelector('header .logo')||{outerHTML:''}).outerHTML,h='<div class="gbox">'+logo+'<h1>Military English Instructor</h1>';
  if(view==='load'){h+='<p class="gs">Перевірка входу…</p></div>';g.innerHTML=h;return}
  if(view==='verify'){var em=user&&user.email||'';h+='<p class="gs">Підтвердіть електронну пошту</p><p style="font-size:15px;text-align:center;margin:0 0 14px">Ми надіслали лист на <b>'+esc2(em)+'</b>. Відкрийте його, перейдіть за посиланням, а потім натисніть кнопку нижче. Перевірте також папку «Спам».</p><div class="gerr" id="gmsg"></div><button class="btn pri" id="gv1">Я підтвердив(ла)</button><button class="btn" id="gv2">Надіслати лист ще раз</button><button class="btn" id="gv3">Використати іншу адресу</button></div>';g.innerHTML=h;
-  gel('gv1').onclick=function(){gmsg('');user.reload().then(function(){var u=auth.currentUser;if(u&&!needsVerify(u)){user=u;checkAccess(u)}else gmsg('Пошту ще не підтверджено. Перейдіть за посиланням у листі.',1)}).catch(function(e){gmsg(aerr(e&&e.code,e),1)})};
+  gel('gv1').onclick=function(){gmsg('');user.reload().then(function(){var u=auth.currentUser;if(u&&!needsVerify(u)){user=u;checkConsent(u)}else gmsg('Пошту ще не підтверджено. Перейдіть за посиланням у листі.',1)}).catch(function(e){gmsg(aerr(e&&e.code,e),1)})};
   gel('gv2').onclick=function(){gmsg('');user.sendEmailVerification().then(function(){gmsg('Лист надіслано повторно.')}).catch(function(e){gmsg(aerr(e&&e.code,e),1)})};
   gel('gv3').onclick=function(){auth.signOut()};return}
- if(view==='denied'){var em=user&&user.email||'';h+='<p class="gs">'+(pref==='net'?'Не вдалося перевірити доступ':'Доступ лише за запрошенням')+'</p><p style="font-size:15px;text-align:center;margin:0 0 14px">'+(pref==='net'?'Перевірте інтернет і спробуйте ще раз.':'Адреси <b>'+esc2(em)+'</b> немає в списку дозволених. Зверніться до оператора, щоб вас додали.')+'</p><button class="btn pri" id="gdr">Перевірити ще раз</button><button class="btn" id="gdo">Вийти</button>'+pv+'</div>';g.innerHTML=h;
-  gel('gdr').onclick=function(){if(user)checkAccess(user)};gel('gdo').onclick=function(){auth.signOut()};return}
  if(view==='consent'){h+='<p class="gs">Умови користування</p><p style="font-size:15px;text-align:center;margin:0 0 14px">Щоб користуватися застосунком, потрібно погодитися з Умовами та Політикою конфіденційності.</p>'+ckHtml()+'<div class="gerr" id="gmsg"></div><button class="btn pri" id="gca">Продовжити</button><button class="btn" id="gco">Вийти</button>'+pv+'</div>';g.innerHTML=h;
   gel('gca').onclick=function(){if(!gel('gc').checked){gmsg('Поставте позначку згоди, щоб продовжити.',1);return}setConsent();enter()};gel('gco').onclick=function(){auth.signOut()};return}
  var reg=view==='register',rst=view==='reset';
@@ -118,9 +92,9 @@ function wipe(){applying=true;try{Object.keys(localStorage).filter(function(k){r
 document.addEventListener('click',function(ev){var p=gel('accm');if(p&&!p.hidden&&!p.contains(ev.target))p.hidden=true});
 function init(){if(!ok()){hideGate();return}try{firebase.initializeApp(window.FBCFG);try{if(window.FBCFG.appCheckKey&&firebase.appCheck){if(/^(localhost|127\.)/.test(location.hostname)&&window.FBCFG.appCheckDebug)self.FIREBASE_APPCHECK_DEBUG_TOKEN=window.FBCFG.appCheckDebug;firebase.appCheck().activate(window.FBCFG.appCheckKey,true)}}catch(e){}auth=firebase.auth();db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){hideGate();return}
  ready=true;render('load');ui();var gi=gel('gin');if(gi)gi.onclick=login;
- gel('gout').onclick=function(){isAdm=false;try{sessionStorage.removeItem('mei_adm')}catch(e){}auth.signOut()};gel('gadm').onclick=admOpen;gel('gdel').onclick=function(){gel('gdc').hidden=false;gel('gdm').textContent=''};gel('gdn').onclick=function(){gel('gdc').hidden=true};gel('gdy').onclick=delAll;
+ gel('gout').onclick=function(){auth.signOut()};gel('gdel').onclick=function(){gel('gdc').hidden=false;gel('gdm').textContent=''};gel('gdn').onclick=function(){gel('gdc').hidden=true};gel('gdy').onclick=delAll;
  auth.getRedirectResult().catch(function(e){gmsg(aerr(e&&e.code,e),1)});
- auth.onAuthStateChanged(function(u){user=u;ui();if(!u){render('login');return}if(needsVerify(u)){render('verify');return}checkAccess(u)});
+ auth.onAuthStateChanged(function(u){user=u;ui();if(!u){render('login');return}if(needsVerify(u)){render('verify');return}checkConsent(u)});
  document.addEventListener('visibilitychange',function(){if(!document.hidden&&user&&!needsVerify(user))sync(true)});
  window.addEventListener('online',function(){if(user&&!needsVerify(user))sync(false)})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
