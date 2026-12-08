@@ -2,7 +2,7 @@
 'use strict';
 var V=window.VOCAB,BASE=V.words,T=V.topics.concat([{uk:'Мої слова',en:'My words'}]),MYT=T.length-1,W=[];
 var KEY='milen_progress_v1',SKEY='milen_settings_v1',CKEY='milen_custom_v1',GKEY='milen_grammar_v1',DKEY='milen_daily_v1',GOAL=20,IV=[0,1,3,7];
-var PKEY='milen_pool_v1',PL={ids:[],s:0,r:{},n:0},POOLN=10;var P={},S={topic:'all',dir:'en',status:'all',mode:'home'},CUSTOM=[];
+var PKEY='milen_pool_v1',PL={ids:[],s:0,r:{},n:0},POOLN=10,CARRYN=6;var P={},S={topic:'all',dir:'en',status:'all',mode:'home'},CUSTOM=[];
 function load(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 P=load(KEY,{});var GP=load(GKEY,{});CUSTOM=load(CKEY,[]);var s0=load(SKEY,{});for(var k in s0)S[k]=s0[k];
@@ -179,7 +179,10 @@ function todayBlock(){var q=todayQ(),n=q.due.length+q.fresh.length,g=todayN(),pc
 var STG=[{t:'Картки',d:'Переверніть картку й оцініть себе',m:'cards'},{t:'Пари',d:'Знайдіть відповідність слова й перекладу',m:'match'},{t:'Слухання',d:'Почуйте слово й оберіть його переклад',m:'listen'},{t:'Заучування',d:'Оберіть правильний переклад зі списку',m:'quiz'},{t:'Тест слів',d:'Напишіть слово англійською за перекладом, потрібно 8 із 10',m:'type'},{t:'Тест із реченнями',d:'Вставте слово у правильній формі та часі',m:'ctest'}];
 function poolWords(){return PL.ids.map(function(id){return W.filter(function(w){return w.id===id})[0]}).filter(Boolean)}
 function savePL(){save(PKEY,PL)}
-function newPool(){var used={};var c=W.filter(function(w){return st(w.id)==='new'}).sort(function(a,b){return (b.custom?1:0)-(a.custom?1:0)||a.id-b.id});var r=c.slice(0,POOLN);if(r.length<POOLN){var h=W.filter(function(w){return st(w.id)==='hard'||st(w.id)==='learn'}).sort(function(a,b){return box(a.id)-box(b.id)});r=r.concat(h.slice(0,POOLN-r.length))}
+function newPool(carry){var seen={},r=[];function add(w){if(r.length<POOLN&&!seen[w.id]){seen[w.id]=1;r.push(w)}}
+  if(carry)poolWords().filter(function(w){return st(w.id)!=='done'}).sort(function(a,b){return box(a.id)-box(b.id)}).slice(0,CARRYN).forEach(add);
+  W.filter(function(w){return st(w.id)==='new'}).sort(function(a,b){return (b.custom?1:0)-(a.custom?1:0)||a.id-b.id}).forEach(add);
+  if(r.length<POOLN)W.filter(function(w){return st(w.id)==='hard'||st(w.id)==='learn'}).sort(function(a,b){return box(a.id)-box(b.id)}).forEach(add);
   PL.ids=r.map(function(w){return w.id});PL.s=0;PL.r={};savePL()}
 function ensurePool(){var ok=poolWords();if(PL.ids.length&&ok.length===PL.ids.length)return;if(PL.ids.length&&ok.length>=4){PL.ids=ok.map(function(w){return w.id});savePL();return}newPool()}
 function citem(w){var f=window.FORMS&&window.FORMS[w.id];if(f){var m=f[0].match(/\*(.+?)\*/);return {s:f[0].replace(/\*.+?\*/,'_____'),u:f[1],a:[m[1]],h:w.en,form:true}}var cz=clozeOf(w);if(cz)return {s:cz.s,u:cz.u,a:accepted(w),h:'',ex:true};return {s:null,u:w.uk,a:accepted(w),h:''}}
@@ -199,7 +202,7 @@ function pstage(k){var L=poolWords(),m=STG[k].m;S.mode=m;$('#bar').style.display
     if(pass&&PL.s===k)PL.s=k+1;var prev=PL.r[k];PL.r[k]=Math.max(prev||0,Math.round(sc/n*100));savePL();
     var last=k===STG.length-1,nx=pass&&!last?k+1:-1;
     $('#main').innerHTML='<div class="res"><div class="tag">Етап '+(k+1)+' з '+STG.length+' · '+esc(STG[k].t)+'</div><div class="big">'+(m==='match'?'Готово':sc+' / '+n)+'</div><p>'+(pass?(last?'Пул пройдено! Слова закріплено в повторенні.':'Етап пройдено.'):'Потрібно щонайменше '+need+' правильних. Повторіть етап.')+'</p><div class="row">'+(nx>=0?'<button class="btn pri" id="pn">Далі: '+esc(STG[nx].t)+'</button>':'')+(last&&pass?'<button class="btn pri" id="pnew">Взяти новий пул</button>':'')+'<button class="btn'+(pass?'':' pri')+'" id="pr">Повторити етап</button><button class="btn" id="ph">На головну</button></div></div>';
-    var A=function(i,f){var e=$(i);if(e)e.onclick=f};A('#pn',function(){nav(function(){pstage(nx)},'p:'+nx)});A('#pr',function(){nav(function(){pstage(k)},'p:'+k+':'+Date.now())});A('#ph',function(){go('home')});A('#pnew',function(){newPool();go('home')})}
+    var A=function(i,f){var e=$(i);if(e)e.onclick=f};A('#pn',function(){nav(function(){pstage(nx)},'p:'+nx)});A('#pr',function(){nav(function(){pstage(k)},'p:'+k+':'+Date.now())});A('#ph',function(){go('home')});A('#pnew',function(){PL.n=(PL.n||0)+1;newPool(1);go('home')})}
   if(m==='match'){var A1=L.slice(0,Math.ceil(L.length/2)),B1=L.slice(A1.length);match({list:A1,done:function(){if(!B1.length)return finish(1,1);match({list:B1,done:function(){finish(1,1)}})}})}
   else fn({list:L,done:finish})}
 function poolBlock(){ensurePool();var L=poolWords();if(!L.length)return '';var s=Math.min(PL.s,STG.length),fin=PL.s>=STG.length;
@@ -209,7 +212,7 @@ function poolBlock(){ensurePool();var L=poolWords();if(!L.length)return '';var s
   return '<div class="pool"><div class="ph"><div><span class="tag">Пул слів №'+((PL.n||0)+1)+' · '+L.length+' слів</span><b class="pt2">'+(fin?'Пул пройдено':'Етап '+(s+1)+' з '+STG.length+': '+esc(STG[s].t))+'</b><small>'+(fin?'Усі етапи пройдено ('+STG.length+'). Візьміть наступний пул.':esc(STG[s].d))+'</small></div>'+(fin?'<button class="btn pri" id="pnew">Взяти новий пул</button>':'<button class="btn pri" id="pgo">'+(PL.s?'Продовжити':'Почати')+': '+esc(STG[s].t)+'</button>')+'</div><div class="steps">'+steps+'</div><div class="pwg">'+chips+'</div><div class="row" style="justify-content:flex-start;margin-top:10px"><span class="tag">Нові '+cnt['new']+' · Вчу '+cnt.learn+' · Складні '+cnt.hard+' · Вивчено '+cnt.done+'</span><button class="btn sm" id="prep">Замінити пул</button></div></div>'}
 function poolBind(){var A=function(i,f){var e=$(i);if(e)e.onclick=f};
   A('#pgo',function(){var k=Math.min(PL.s,STG.length-1);nav(function(){pstage(k)},'p:'+k)});
-  A('#pnew',function(){PL.n=(PL.n||0)+1;newPool();home()});
+  A('#pnew',function(){PL.n=(PL.n||0)+1;newPool(1);home()});
   A('#prep',function(){var b=$('#prep');if(b.dataset.c){newPool();home()}else{b.dataset.c=1;b.textContent='Точно замінити? Етапи скинуться'}});
   document.querySelectorAll('.stp').forEach(function(b){b.onclick=function(){var k=+b.dataset.k;nav(function(){pstage(k)},'p:'+k)}})}
 /* ---------- sentences (translation) ---------- */
@@ -408,6 +411,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.4',VDATE='2026-12-08';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.5',VDATE='2026-12-08';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
