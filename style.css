@@ -227,3 +227,15 @@ header{position:relative}
 
 .stp{border-radius:22px;min-height:46px}.stp .sn{flex:none;min-width:24px}.stp .stl{min-width:0;overflow-wrap:anywhere}.stp .pc{white-space:nowrap}
 @media(max-width:400px){.stp{padding:8px 10px;gap:6px;font-size:14px}.stp .sn{width:22px;height:22px;min-width:22px}}
+
+/* v3.8: словник на вузьких екранах */
+@media(max-width:560px){
+ .li:not(.plain){grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"p en btn" "uk uk uk";gap:4px 10px;padding:10px 12px;align-items:center}
+ .li:not(.plain)>:nth-child(1){grid-area:p}.li:not(.plain)>:nth-child(2){grid-area:en}.li:not(.plain)>:nth-child(3){grid-area:uk}.li:not(.plain)>:nth-child(4){grid-area:btn}
+ .li b{font-size:17px;min-width:0;overflow-wrap:anywhere}.li span{font-size:14px;min-width:0;overflow-wrap:anywhere}
+ .li .btn.sm{padding:6px 10px;font-size:13px;white-space:nowrap}
+ .li .pill{font-size:12px;padding:3px 8px;white-space:nowrap}
+ .li{border-left-width:5px}.th{font-size:13px;padding:10px 12px}
+ .search{font-size:16px!important}
+ .sw .swb{font-size:15px;padding:10px 8px}
+}

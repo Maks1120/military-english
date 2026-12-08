@@ -141,7 +141,7 @@ function list(){var h=listSw('w')+'<div id="lsum" style="margin-bottom:12px">'+s
       if(w.t!==last){if(last>=0)o+='</div>';o+='<div class="list" style="margin-bottom:16px"><div class="th">'+esc(T[w.t].en)+' / '+esc(T[w.t].uk)+'</div>';last=w.t}
       o+='<div class="li s-'+st(w.id)+'">'+pill(w.id)+'<b>'+esc(w.en)+'</b><span>'+esc(w.uk)+'</span><button class="btn sm" data-s="'+w.id+'">Прослухати</button></div>';n++});
     if(last>=0)o+='</div>';$('#out').innerHTML=n?o:'<p style="color:var(--mute)">Нічого не знайдено.</p>'}
-  $('#q').oninput=draw;$('#out').onclick=function(e){var b=e.target.closest('[data-s]');if(b)sayW(W[+b.dataset.s])};draw()}
+  $('#q').oninput=draw;$('#out').onclick=function(e){var b=e.target.closest('[data-s]');if(b){var id=+b.dataset.s;sayW(W.filter(function(x){return x.id===id})[0])}};draw()}
 
 /* ---------- add words ---------- */
 function addWord(en,uk,ic){en=en.trim();uk=uk.trim();if(!en||!uk)return 'empty';var l=en.toLowerCase();
@@ -411,6 +411,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.7',VDATE='2026-12-08';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.8',VDATE='2026-12-08';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
