@@ -8,4 +8,8 @@ Military English Instructor — повідомлення про сторонні
    ліцензія Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
    Іконки можуть бути змінені (колір, розмір).
 
+3. Озвучка згенерована нейромережею Kokoro-82M (автор hexgrad, голос bm_george), ліцензія Apache License 2.0,
+   запуск через sherpa-onnx (k2-fsa, Apache 2.0). Модель навчена на публічних та дозволених за ліцензіями аудіоданих;
+   частина навчальних даних — CC BY, див. картку моделі https://huggingface.co/hexgrad/Kokoro-82M
+
 Решта вмісту (код, тексти, вправи) © 2026 Інга Скляр, див. LICENSE.
