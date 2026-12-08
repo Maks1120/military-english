@@ -224,3 +224,6 @@ header{position:relative}
 .gbox .gck a{color:var(--acc)}
 .lg a{color:inherit}
 .gbox .gs a{color:var(--acc)}
+
+.stp{border-radius:22px;min-height:46px}.stp .sn{flex:none;min-width:24px}.stp .stl{min-width:0;overflow-wrap:anywhere}.stp .pc{white-space:nowrap}
+@media(max-width:400px){.stp{padding:8px 10px;gap:6px;font-size:14px}.stp .sn{width:22px;height:22px;min-width:22px}}
