@@ -224,3 +224,8 @@ header{position:relative}
 .gbox .gck a{color:var(--acc)}
 .lg a{color:inherit}
 .gbox .gs a{color:var(--acc)}
+
+#adm{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;overflow:auto;padding:16px}#adm[hidden]{display:none}
+.admbox{max-width:460px}.admbox textarea{resize:vertical;font:inherit;font-size:15px}
+.adml{max-height:40vh;overflow:auto;margin:6px 0 12px}.admr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;word-break:break-all}.admr .btn{width:auto;margin:0;padding:4px 10px}
+.admbox .su{color:var(--mute);font-size:13px;margin:0 0 6px}
