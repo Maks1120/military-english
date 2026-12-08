@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#44571F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MEI">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Military English Instructor</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="gate" class="gate"><div class="gbox"><p class="gs">Завантаження…</p></div></div>
+<header>
+  <a class="brand" id="brand" href="#" title="На головну"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Логотип"><path d="M32 3 L57 11.5 V30 C57 45 46.5 56 32 61 C17.5 56 7 45 7 30 V11.5 Z" fill="var(--acc)"/><path d="M32 8 L52 14.5 V30 C52 42 44 51 32 56 C20 51 12 42 12 30 V14.5 Z" fill="none" stroke="var(--bg)" stroke-width="1.6" opacity=".55"/><path d="M19 25 L32 33 L45 25" fill="none" stroke="var(--bg)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 36 L32 44 L45 36" fill="none" stroke="var(--bg)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt"><b>Military English Instructor</b><small>Тренажер військової лексики</small></span></a>
+  <button id="bk" class="bkb" aria-label="Назад" title="Назад (Esc)" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="acc" class="acc" hidden aria-label="Обліковий запис" title="Обліковий запис"><span class="av"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg></span><span class="am">Увійти</span></button>
+  <div class="stat" id="stat"></div>
+  <div id="accm" hidden>
+    <div id="acct" hidden>
+        <button id="gin">Увійти через Google</button>
+        <div id="syncu" class="su" hidden></div>
+        <div id="syncst" class="su"></div>
+        <button id="gout" hidden>Вийти</button>
+        <button id="gdel" hidden>Видалити мої дані…</button>
+        <div id="gdc" class="gdc" hidden><p>Буде назавжди видалено ваш обліковий запис і всі дані з хмари (прогрес, слова, налаштування). На цьому пристрої прогрес також буде очищено. Для підтвердження може знадобитися повторний вхід.</p><button id="gdy" class="dng">Так, видалити все</button><button id="gdn">Скасувати</button><div id="gdm" class="su"></div></div>
+      </div>
+  </div>
+</header>
+<nav id="tabs">
+  <button data-m="home" class="on">Головна</button>
+  <button data-m="grammar">Граматика</button>
+  <div class="mw">
+    <button id="burger" aria-expanded="false" aria-controls="menu"><span class="bg" aria-hidden="true"><i></i><i></i><i></i></span> Меню</button>
+    <div id="menu" hidden>
+      <div class="mh">Вільне тренування</div>
+      <button data-m="match">Пари</button>
+      <button data-m="cards">Картки</button>
+      <button data-m="quiz">Тест</button>
+      <button data-m="type">Вписати</button>
+      <button data-m="listen">Слухання</button>
+      <button data-m="sent">Переклад речень</button>
+      <div class="mh">Словник</div>
+      <button data-m="list">Словник</button>
+      <button data-m="irr">Неправильні дієслова</button>
+      <button data-m="errors">Журнал помилок</button>
+      <div class="mh">Додаток</div>
+      <button id="offb" hidden>Зберегти озвучку офлайн</button>
+      <button data-m="add">+ Нові слова</button>
+    </div>
+  </div>
+</nav>
+<section class="bar" id="bar">
+  <label>Тема
+    <select id="topic"></select>
+  </label>
+  <label>Напрям
+    <select id="dir">
+      <option value="en">English → Українська</option>
+      <option value="uk">Українська → English</option>
+      <option value="mix">Вперемішку</option>
+    </select>
+  </label>
+  <label>Статус
+    <select id="status">
+      <option value="all">Усі слова</option>
+      <option value="new">Нові</option>
+      <option value="hard">Складні</option>
+      <option value="learn">Вчу</option>
+      <option value="todo">Усі, крім вивчених</option>
+      <option value="done">Вивчені</option>
+    </select>
+  </label>
+  <button class="ghost" id="reset">Скинути прогрес</button>
+</section>
+<main id="main"></main>
+<footer class="cr">Піктограми: game-icons.net (автори Lorc, Delapouite та ін.), ліцензія CC BY 3.0.<br>© 2026 Інга Скляр. Усі права збережено.<br><span id="ver"></span></footer>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="fb-config.js"></script>
+<script src="sync.js"></script>
+<script src="data.js"></script>
+<script src="grammar-data.js"></script>
+<script src="icons.js"></script>
+<script src="examples.js"></script>
+<script src="forms.js"></script>
+<script src="sentences.js"></script>
+<script src="listening.js"></script>
+<script src="irregular.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Military English Instructor — повідомлення про сторонні компоненти / Third-party notices
+
+1. Firebase JavaScript SDK (каталог vendor/, firebase-*-compat.js), версія 10.14.1
+   © Google LLC. Ліцензія Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+   Файли SDK поширюються без змін.
+
+2. Піктограми: game-icons.net (автори Lorc, Delapouite та ін.),
+   ліцензія Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
+   Іконки можуть бути змінені (колір, розмір).
+
+Решта вмісту (код, тексти, вправи) © 2026 Інга Скляр, див. LICENSE.
