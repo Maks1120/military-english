@@ -298,3 +298,16 @@ button.dsub{cursor:pointer}button.dsub:hover{border-color:var(--acc)}.dsub.on{bo
 .dgen .gt{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1.2}.dgen .gi{width:36px;height:36px;flex:none;color:var(--acc)}
 .dsub.dgen>span.gd{font-size:16px;line-height:1.4}
 @media(max-width:480px){.dgen .gt{font-size:20px}.dgen .gi{width:32px;height:32px}}
+/* v3.16 */
+button.dsub.dgen{flex-direction:row;align-items:center;gap:16px;padding:18px;margin-bottom:12px;background:linear-gradient(135deg,var(--acc2),var(--bg));text-align:left}
+.dgen .gi{width:84px;height:84px;flex:none;color:var(--acc);margin:0}
+.dgen .gx{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dgen .gt{font-size:24px;line-height:1.2;display:block;text-wrap:balance}
+.dsub.dgen .gd{font-size:17px;line-height:1.45}
+@media(max-width:480px){button.dsub.dgen{gap:12px;padding:14px}.dgen .gi{width:64px;height:64px}.dgen .gt{font-size:21px}.dsub.dgen .gd{font-size:15.5px}}
+button.dsub.dgen{width:100%;box-sizing:border-box}
+.dsub.dgen>span.gx{color:var(--fg);font-size:inherit;line-height:inherit}
+.dgen .gt{color:var(--fg)}
+@media(max-width:700px){.dirg{grid-template-columns:minmax(0,1fr)}}button.dsub.dgen{margin:0}.dirg>*{min-width:0}
+@media(max-width:480px){.dgen .gi{width:56px;height:56px}.dgen .gt{font-size:19px;hyphens:auto}button.dsub.dgen{gap:12px;padding:14px 12px}}
+@media(max-width:480px){.dgen .gt{font-size:18px;hyphens:none}}
