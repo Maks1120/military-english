@@ -336,3 +336,11 @@ button.pcard{font:inherit;text-align:left;color:var(--fg);cursor:pointer;display
 .spech h2{font-size:22px;margin:0 0 2px}.sci{width:52px;height:52px}
 button.specgame{width:auto;flex:none;margin-left:auto;padding:10px 16px;font-size:14.5px;line-height:1.3;text-align:center;border-radius:14px}
 @media(max-width:560px){button.specgame{width:100%;margin-left:0}}
+/* v3.28 */
+.mgram{display:none}
+.tick{font-size:12.5px}.tickt>span{padding:3px 40px 3px 0}.tick .beta{margin-right:5px}.tick .tgi{width:14px;height:14px}
+@media(max-width:560px){
+ .tgram{display:none}.mgram{display:block}
+ nav{gap:6px;flex-wrap:nowrap;padding:0 16px}nav button{font-size:15px;padding:8px 11px}#tabs .bkb{width:38px;height:38px;flex:none}
+ .tick{font-size:12px}
+}
