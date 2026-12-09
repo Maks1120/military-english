@@ -56,8 +56,8 @@ $('#dir').onchange=function(e){S.dir=e.target.value;save(SKEY,S);doGo(S.mode)};
 $('#status').onchange=function(e){S.status=e.target.value;save(SKEY,S);doGo(S.mode)};
 var rs=0;$('#reset').onclick=function(){var b=$('#reset');if(!rs){rs=1;b.textContent='Натисніть ще раз, щоб скинути прогрес';setTimeout(function(){rs=0;b.textContent='Скинути прогрес'},3000)}else{rs=0;b.textContent='Скинути прогрес';P={};try{localStorage.setItem('milen_reset_v1'+TRK,String(Date.now()))}catch(e){}save(KEY,P);stat();doGo(S.mode)}};
 document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.onclick=function(){closeMenu();go(b.dataset.m)}});
-document.querySelectorAll('#menu [data-trk]').forEach(function(b){var t=b.dataset.trk==='uav'?'_uav':'';b.classList.toggle('on',t===TRK);b.onclick=function(){if(t===TRK){closeMenu();return}try{if(b.dataset.trk)localStorage.setItem('milen_track',b.dataset.trk);else localStorage.removeItem('milen_track')}catch(e){}location.reload()}});
-var md=$('#mdrone');if(md)md.hidden=!TRK;
+document.querySelectorAll('#menu [data-trk]').forEach(function(b){var t=b.dataset.trk?'_'+b.dataset.trk:'';b.classList.toggle('on',t===TRK);b.onclick=function(){if(t===TRK){closeMenu();return}try{localStorage.setItem('milen_last',b.dataset.trk||'gen');if(b.dataset.trk)localStorage.setItem('milen_track',b.dataset.trk);else localStorage.removeItem('milen_track')}catch(e){}location.reload()}});
+var md=$('#mdrone');if(md)md.hidden=TRK!=='_uav';var mk=$('#mmedkit');if(mk)mk.hidden=TRK!=='_med';
 function closeMenu(){var m=$('#menu'),b=$('#burger');if(m){m.hidden=true;b.setAttribute('aria-expanded','false')}}
 $('#burger').onclick=function(e){e.stopPropagation();var m=$('#menu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',o?'true':'false')};
 document.addEventListener('click',function(e){if(!e.target.closest('.mw'))closeMenu()});
@@ -65,11 +65,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()}
 $('#brand').onclick=function(e){e.preventDefault();go('hub')};
 
 var stack=[],cur=null;
-function backBtn(){var k=$('#bk');if(!k)return;k.style.display=stack.length?'grid':'none';k.onclick=goBack}
+function backBtn(){var k=$('#bk');if(!k)return;var can=stack.length>0||S.mode!=='hub';k.disabled=!can;k.classList.toggle('off',!can);k.onclick=goBack}
 function nav(fn,key){if(cur&&cur.key!==key)stack.push(cur);if(stack.length>40)stack.shift();cur={fn:fn,key:key};cleanup();cleanup=function(){};fn();backBtn();window.scrollTo(0,0)}
-function goBack(){if(!stack.length)return;cur=stack.pop();cleanup();cleanup=function(){};cur.fn();backBtn();window.scrollTo(0,0)}
+function goBack(){if(!stack.length){if(S.mode!=='hub')go('hub');return}cur=stack.pop();cleanup();cleanup=function(){};cur.fn();backBtn();window.scrollTo(0,0)}
 function go(m){nav(function(){doGo(m)},'m:'+m)}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&stack.length&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){goBack()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(stack.length||S.mode!=='hub')&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){goBack()}});
 function doGo(m){S.mode=m;save(SKEY,S);document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});var bu=$('#burger');if(bu)bu.classList.toggle('on',!!$('#menu button.on'));
   $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit'||m==='hub')?'none':'';
   $('#bar').style.display=(m==='add'||m==='home'||m==='hub'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit')?'none':'';
@@ -333,32 +333,34 @@ function irregular(){var D=window.IRREG,mode='all',test=false,q='';
     IR[r[0]]=IR[r[0]]?0:1;save(IRK,IR);row.classList.toggle('kn',!!IR[r[0]])};
   chips();draw()}
 function quickBlock(){var l=quickPick();if(!l)return '';var w=l.theory.when,r=w.split('. ')[0].replace(/\.$/,'');return '<div class="quick"><div class="ql"><span class="tag">Швидкий урок · '+GX.length+' питань · близько 3 хвилин</span><b>'+esc(l.title)+' <span>· '+esc(l.uk)+'</span> '+gpill(l.id)+'</b><small>'+esc(r)+'.</small></div><button class="btn pri" id="qk">Пройти урок</button></div>'}
-var PROF=[['uav','Безпілотні системи',1,'delivery-drone'],['','ППО',0,'anti-aircraft-gun'],['','РЕБ',0,'aerial-signal'],['','Зв\'язок',0,'walkie-talkie'],['','Артилерія',0,'cannon'],['','Розвідка',0,'binoculars'],['','Логістика',0,'truck'],['med','Тактична медицина',2,'first-aid-kit']];
+var PROF=[['uav','Безпілотні системи',1,'delivery-drone'],['','ППО',0,'anti-aircraft-gun'],['','РЕБ',0,'aerial-signal'],['','Зв\'язок',0,'walkie-talkie'],['','Артилерія',0,'cannon'],['','Розвідка',0,'binoculars'],['','Логістика',0,'truck'],['med','Тактична медицина',1,'first-aid-kit']];
 function setTrack(code){try{localStorage.setItem('milen_last',code||'gen');if(code)localStorage.setItem('milen_track',code);else localStorage.removeItem('milen_track')}catch(e){}location.reload()}
 function betaBlock(){var t='<span class="tki"><b>Це бета-версія застосунку.</b> Пропозиції щодо покращення та помилки, які ви помітили, надсилайте в Telegram: <a href="https://t.me/+380500148087" target="_blank" rel="noopener">+380500148087</a></span>';return '<div class="betab"><span class="beta">BETA</span><div class="tk"><div class="tkin">'+t+t+'</div></div></div>'}
-function dirBlock(){var gen=LAST==='gen';
+function dirBlock(){var gen=LAST==='gen';var SPL=!!LAST&&LAST!=='gen';
   return '<section class="dirb"><h2>Обери свій напрямок або вивчай загальновійськову англійську</h2><div class="dirg">'+
   '<button class="dsub dgen'+(gen?' on':'')+'" id="dgen"><span class="dst">'+(gen?'Зараз обрано':'Обрати')+'</span><b class="gt">Загальновійськова англійська</b><span class="gd">Базова лексика для всіх: звання, підрозділи, зброя, накази, зв\'язок.</span><svg class="gi" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s['brodie-helmet']||'')+'</svg></button>'+
-  '<div class="dsub dprof'+(LAST==='uav'?' on':'')+'"><span class="dst">'+(LAST==='uav'?'Зараз обрано':'Спеціалізація')+'</span><b>Англійська для твоєї професії</b><span>Слова, тексти й вправи за твоєю спеціальністю.</span><div class="dchips">'+
+  '<div class="dsub dprof'+(SPL?' on':'')+'"><span class="dst">'+(SPL?'Зараз обрано':'Спеціалізація')+'</span><b>Англійська для твоєї професії</b><span>Слова, тексти й вправи за твоєю спеціальністю.</span><div class="dchips">'+
   PROF.map(function(p){var on=p[2]===1&&p[0]===LAST;return '<button class="dchip'+(on?' on':'')+(p[2]?'':' soon')+'" data-p="'+(p[2]?p[0]:'')+'"><svg class="ci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s[p[3]]||'')+'</svg>'+p[1]+(p[2]===2?' <small>гра</small>':p[2]?'':' <small>скоро</small>')+'</button>'}).join('')+'</div><div class="dnote" id="dnote"></div></div></div></section>'}
-var LAST=(function(){try{return localStorage.getItem('milen_last')||(TRK?'uav':'')}catch(e){return ''}})();
-function pickDir(code){var cur=TRK?'uav':'';try{localStorage.setItem('milen_last',code||'gen')}catch(e){}LAST=code||'gen';if(code===cur)go('home');else setTrack(code)}
-function sumOf(code){var k=code?'_uav':'',d=null;try{d=JSON.parse(localStorage.getItem('milen_sum'+k))}catch(e){}if(!d)d={t:code?(window.UAV&&window.UAV.VOCAB?134:134):329,d:0};return d}
-function progCard(code){var d=sumOf(code),pc=d.t?Math.round(d.d/d.t*100):0,nm=code?'Безпілотні системи':'Загальновійськова англійська',ic=code?'delivery-drone':'brodie-helmet',on=(LAST==='gen'?'':LAST)===code;
-  return '<button class="pcard'+(on?' on':'')+'" data-c="'+code+'"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s[ic]||'')+'</svg><span class="pgx"><span class="dst">'+(on?'Продовжити':'Відкрити')+'</span><b>'+nm+'</b><span class="pgn">'+d.d+' із '+d.t+' слів · '+pc+'%</span><span class="pbar"><i style="width:'+pc+'%"></i></span></span></button>'}
-function hub(){var gen=LAST==='gen'||(!LAST&&!TRK);var first=gen?'':'uav',second=gen?'uav':'';
-  $('#main').innerHTML=dirBlock()+(LAST?'<section class="hub"><div class="hs">Твій прогрес за напрямами</div><div class="pgrid">'+progCard(first)+progCard(second)+'</div></section>':'')+mainHtml();
+var LAST=(function(){try{return localStorage.getItem('milen_last')||(TRK?TRK.slice(1):'')}catch(e){return ''}})();
+function pickDir(code){var cur=TRK?TRK.slice(1):'';try{localStorage.setItem('milen_last',code||'gen')}catch(e){}LAST=code||'gen';if(code===cur)go('home');else setTrack(code)}
+var SUMDEF={'':329,uav:134,med:124};
+function sumOf(code){var d=null;try{d=JSON.parse(localStorage.getItem('milen_sum'+(code?'_'+code:'')))}catch(e){}if(!d)d={t:SUMDEF[code]||0,d:0};return d}
+function profOf(code){return code?PROF.filter(function(x){return x[0]===code})[0]:['','Загальновійськова англійська',1,'brodie-helmet']}
+function progCard(code){var d=sumOf(code),pc=d.t?Math.round(d.d/d.t*100):0,p=profOf(code),on=(LAST==='gen'?'':LAST)===code;
+  return '<button class="pcard'+(on?' on':'')+'" data-c="'+code+'"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s[p[3]]||'')+'</svg><span class="pgx"><span class="dst">'+(on?'Продовжити':'Відкрити')+'</span><b>'+p[1]+'</b><span class="pgn">'+d.d+' із '+d.t+' слів · '+pc+'%</span><span class="pbar"><i style="width:'+pc+'%"></i></span></span></button>'}
+function hub(){var cur=LAST==='gen'||(!LAST&&!TRK)?'':LAST,all=['','uav','med'].filter(function(c){return c!==cur});all.unshift(cur);
+  $('#main').innerHTML=dirBlock()+(LAST?'<section class="hub"><div class="hs">Твій прогрес за напрямами</div><div class="pgrid">'+all.map(progCard).join('')+'</div></section>':'')+mainHtml();
   document.querySelectorAll('.pcard').forEach(function(b){b.onclick=function(){pickDir(b.dataset.c)}});bindDir();bindMain()}
-function bindDir(){var dg=$('#dgen');if(dg)dg.onclick=function(){pickDir('')};document.querySelectorAll('.dchip').forEach(function(b){b.onclick=function(){if(b.dataset.p==='med')go('medkit');else if(b.dataset.p){pickDir(b.dataset.p)}else{var n=$('#dnote');if(n)n.textContent='Напрямок «'+b.textContent.replace('скоро','').trim()+'» у підготовці. Зараз доступні загальна англійська та безпілотні системи.'}}});}
-function genHead(){return '<section class="spec"><button class="specback" id="specback">← Головна</button><div class="spech"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s['brodie-helmet']||'')+'</svg><div><span class="dst">Напрям</span><h2>Загальновійськова англійська</h2><span class="spd">Базова лексика для всіх: звання, підрозділи, зброя, накази, зв\'язок.</span></div></div></section>'}
-function specHead(){var p=PROF.filter(function(x){return x[0]==='uav'})[0];
-  return '<section class="spec"><button class="specback" id="specback">← Головна</button><div class="spech"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s[p[3]]||'')+'</svg><div><span class="dst">Напрям</span><h2>'+p[1]+'</h2><span class="spd">Слова, тексти й вправи за твоєю спеціальністю.</span></div></div>'+
-  '<button class="tile specgame" data-g="drone"><b>Конструктор БпЛА</b><span>Зберіть FPV-дрон, називаючи деталі англійською.</span></button></section>'}
+function bindDir(){var dg=$('#dgen');if(dg)dg.onclick=function(){pickDir('')};document.querySelectorAll('.dchip').forEach(function(b){b.onclick=function(){if(b.dataset.p){pickDir(b.dataset.p)}else{var n=$('#dnote');if(n)n.textContent='Напрямок «'+b.textContent.replace('скоро','').trim()+'» у підготовці. Зараз доступні загальна англійська, безпілотні системи та тактична медицина.'}}});}
+var SPECG={uav:['drone','Конструктор БпЛА','Зберіть FPV-дрон, називаючи деталі англійською.'],med:['medkit','Збери свою аптечку','Build your first aid kit: складіть аптечку й вивчіть назви.']};
+function genHead(){return '<section class="spec"><div class="spech"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s['brodie-helmet']||'')+'</svg><div><span class="dst">Напрям</span><h2>Загальновійськова англійська</h2><span class="spd">Базова лексика для всіх: звання, підрозділи, зброя, накази, зв\'язок.</span></div></div></section>'}
+function specHead(){var c=TRK.slice(1),p=profOf(c),g=SPECG[c];
+  return '<section class="spec"><div class="spech"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s[p[3]]||'')+'</svg><div><span class="dst">Напрям</span><h2>'+p[1]+'</h2><span class="spd">Слова, тексти й вправи за твоєю спеціальністю.</span></div></div>'+
+  '<button class="tile specgame" data-g="'+g[0]+'"><b>'+g[1]+'</b><span>'+g[2]+'</span></button></section>'}
 function mainHtml(){var tot=W.length,done=W.filter(function(w){return st(w.id)==='done'}).length,pc=tot?Math.round(done/tot*100):0;
   var okSum=0;for(var k in P)okSum+=P[k].ok||0;var r=70,cir=2*Math.PI*r;
   var tiles=[['match','Пари','Знайдіть відповідність слова й перекладу. Найшвидший спосіб розім\'ятися.'],['cards','Картки','Переверніть картку й позначте, чи знаєте слово.'],['quiz','Тест','10 питань із чотирма варіантами відповіді.'],['type','Вписати','Побачте переклад і напишіть слово англійською.'],['grammar','Граматика','Наступний урок із теорією та п\'ятьма вправами. Усі уроки — у меню «Граматика» вгорі.'],['listen','Слухання','Прослухайте уривок і позначте твердження як True або False.'],['sent','Переклад речень','Складайте англійські речення за українським текстом: структура підрозділів.'],['list','Словник','Усі слова за темами, пошук і ваш прогрес.'],['add','Нові слова','Додайте слова, які задали на занятті.']];
-  tiles.splice(4,0,['medkit','Збери свою аптечку','Build your first aid kit: складіть аптечку й вивчіть назви.']);
-  if(TRK)tiles.splice(4,0,['drone','Конструктор БпЛА','Зберіть FPV-дрон, називаючи деталі англійською.']);
+  if(TRK)tiles.splice(4,0,SPECG[TRK.slice(1)].length?[SPECG[TRK.slice(1)][0],SPECG[TRK.slice(1)][1],SPECG[TRK.slice(1)][2]]:[]);
   return quickBlock()+todayBlock()+'<div class="tiles">'+tiles.map(function(t){return '<button class="tile" data-g="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>'}).join('')+'</div>'+
   '<div class="facts"><div><b>'+tot+'</b>слів у словнику</div><div><b>'+CUSTOM.length+'</b>власних слів</div><div><b>'+okSum+'</b>правильних відповідей</div></div>'+
   '<div class="io"><button class="btn sm" id="exp">Зберегти прогрес у файл</button><label class="btn sm">Завантажити прогрес<input type="file" id="imp" accept=".json,application/json" hidden></label><span class="tag" id="iomsg"></span></div>';}
@@ -366,7 +368,7 @@ function bindMain(){var td=$('#tdy');if(td)td.onclick=function(){var q=todayQ();
   var qk=$('#qk');if(qk)qk.onclick=function(){var l=quickPick();nav(function(){quickIntro(l.id)},'q:'+l.id)};var ex=$('#exp');if(ex)ex.onclick=exportP;var im=$('#imp');if(im)im.onchange=importP;
   document.querySelectorAll('.tile').forEach(function(b){b.onclick=function(){if(b.dataset.g==='grammar'){var l=quickPick();if(l)return nav(function(){lesson(l.id)},'l:'+l.id)}go(b.dataset.g)}});var qb=$('.quick');if(qb)qb.onclick=function(e){if(!e.target.closest('button'))$('#qk').click()}}
 function home(){$('#main').innerHTML=(TRK?specHead():genHead())+poolBlock();
-  poolBind();var sb=$('#specback');if(sb)sb.onclick=function(){go('hub')}}
+  poolBind();document.querySelectorAll('.tile').forEach(function(b){b.onclick=function(){go(b.dataset.g)}})}
 
 function exportP(){var o={app:'MEI',v:1,at:new Date().toISOString(),progress:P,custom:CUSTOM,grammar:GP,daily:DK,pool:PL},t=JSON.stringify(o),m=$('#iomsg');try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='MEI-progress-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();m.textContent='Файл збережено (папка «Завантаження»).'}catch(e){m.textContent='Не вдалося зберегти файл.'}}
 function importP(e){var f=e.target.files[0],m=$('#iomsg');if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o.app!=='MEI'||!o.progress)throw 0;P=o.progress;CUSTOM=o.custom||[];GP=o.grammar||{};DK=o.daily||{};PL=o.pool||{ids:[],s:0,r:{},n:0};if(!PL.r)PL.r={};savePL();save(KEY,P);save(CKEY,CUSTOM);save(GKEY,GP);save(DKEY,DK);rebuild();buildTopics();stat();home();backBtn();var mm=$('#iomsg');if(mm)mm.textContent='Прогрес завантажено.'}catch(x){m.textContent='Це не файл прогресу MEI.'}};r.readAsText(f)}
@@ -438,6 +440,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.25',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.26',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
