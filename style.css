@@ -320,3 +320,10 @@ button.dsub{cursor:pointer}button.dsub:hover{border-color:var(--acc)}.dsub.on{bo
 .pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
 .pgo{align-self:flex-start;margin-top:4px}
 @media(max-width:480px){.pcard{gap:12px;padding:14px}.pcard .sci{width:52px;height:52px}.pgx b{font-size:18px}}
+/* v3.25 compact progress cards */
+.hub{margin-bottom:14px}.hs{margin:0 0 8px;color:var(--mute);font-size:13px;font-weight:600}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.pcard{font:inherit;text-align:left;color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0;border-radius:14px}
+.pcard .sci{width:38px;height:38px}.pcard .pgx{gap:2px}.pcard .pgx b{font-size:14.5px;line-height:1.2}.pcard .pgn{font-size:12.5px}.pcard .dst{font-size:10.5px}
+.pcard .pbar{height:5px;margin-top:3px}
+@media(max-width:560px){.pgrid{grid-template-columns:1fr}.pcard .sci{width:34px;height:34px}}
