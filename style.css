@@ -302,3 +302,6 @@ button.dsub{cursor:pointer}button.dsub:hover{border-color:var(--acc)}.dsub.on{bo
 .dgen .gt{font-size:22px;line-height:1.2;display:block}.dsub.dgen>span.gd{font-size:16px;line-height:1.4}
 .dgen .gi{width:96px;height:96px;color:var(--acc);margin:10px 0 0;align-self:flex-start}
 @media(max-width:480px){.dgen .gt{font-size:20px}.dgen .gi{width:80px;height:80px}}
+/* v3.18 */
+.dgen .gi{width:140px;height:140px;align-self:center;margin:14px 0 4px}
+@media(max-width:480px){.dgen .gi{width:120px;height:120px}}
