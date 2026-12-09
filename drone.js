@@ -1,4 +1,4 @@
-/* Конструктор БпЛА: гра для напряму «БпЛА». Режим 1: за назвою знайти деталь і поставити на місце.
+/* Конструктор дронів: гра для напряму «БпЛА». Режим 1: за назвою знайти деталь і поставити на місце.
    Режим 2: побачити деталь і вибрати її англійську назву. Підключається в app.js через MEIGame.open(API). */
 (function(){
 'use strict';
@@ -36,7 +36,7 @@ function svg(parts,placed,cur,spin){var h='<svg class="dsvg" viewBox="0 0 400 40
  return h+'</svg>'}
 function icon(p,size){var b=p.box,m=p.icon?p.icon():p.d(false);return '<svg viewBox="'+b[0]+' '+b[1]+' '+b[2]+' '+b[3]+'" width="'+size+'" height="'+size+'" aria-hidden="true">'+m+'</svg>'}
 function fmt(s){var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
-function menu(){clr();var b=best();var h='<div class="dg"><h2 style="margin:0 0 6px">Конструктор БпЛА</h2><p style="color:var(--mute);margin:0 0 14px">Дрон лежить розібраним. Збирайте FPV-дрон крок за кроком і вчіть англійські назви його деталей.</p><div class="dmodes">';
+function menu(){clr();var b=best();var h='<div class="dg"><h2 style="margin:0 0 6px">Конструктор дронів</h2><p style="color:var(--mute);margin:0 0 14px">Дрон лежить розібраним. Збирайте FPV-дрон крок за кроком і вчіть англійські назви його деталей.</p><div class="dmodes">';
  h+='<button class="dm" data-m="1"><b>Режим 1. Збери за назвою</b><span>Ви чуєте й бачите назву англійською та вибираєте потрібну деталь.</span>'+(b.m1?'<em>Найкраще: помилок '+b.m1.e+', '+fmt(b.m1.s)+'</em>':'')+'</button>';
  h+='<button class="dm" data-m="2"><b>Режим 2. Назви деталь</b><span>Бачите деталь на дроні та вибираєте її англійську назву з чотирьох.</span>'+(b.m2?'<em>Найкраще: помилок '+b.m2.e+', '+fmt(b.m2.s)+'</em>':'')+'</button></div>';
  h+='<div class="dlist">'+PARTS.map(function(p){return '<button class="dp" data-s="'+p.en+'" title="Прослухати">'+icon(p,40)+'<span>'+p.en+'</span></button>'}).join('')+'</div></div>';
