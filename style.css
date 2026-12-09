@@ -312,3 +312,11 @@ button.dsub{cursor:pointer}button.dsub:hover{border-color:var(--acc)}.dsub.on{bo
 .sci{width:72px;height:72px;flex:none;color:var(--acc)}.spd{color:var(--mute);font-size:15px}
 .specgame{width:100%;box-sizing:border-box;background:var(--acc2);border-color:var(--acc)}
 @media(max-width:480px){.spech h2{font-size:22px}.sci{width:56px;height:56px}}
+/* v3.23 */
+.hub{margin-bottom:18px}.hh{margin:0 0 4px;font-size:26px}.hs{margin:0 0 14px;color:var(--mute)}
+.pcard{display:flex;align-items:center;gap:16px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.pcard.on{border-color:var(--acc);background:var(--acc2)}.pcard .sci{width:64px;height:64px}
+.pgx{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}.pgx b{font-size:20px;line-height:1.2}.pgn{color:var(--mute);font-size:14px}
+.pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
+.pgo{align-self:flex-start;margin-top:4px}
+@media(max-width:480px){.pcard{gap:12px;padding:14px}.pcard .sci{width:52px;height:52px}.pgx b{font-size:18px}}
