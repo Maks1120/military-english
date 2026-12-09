@@ -290,3 +290,7 @@ button.dsub{cursor:pointer}button.dsub:hover{border-color:var(--acc)}.dsub.on{bo
 .tick a{color:var(--acc);font-weight:700}.tick .beta{margin-right:6px}
 @keyframes tickmv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tickt{animation:none;display:block;white-space:normal;padding:8px 14px}.tickt>span:last-child{display:none}.tickt>span{padding:0}}
+
+/* v3.14: значок Telegram без підкреслення, іконки напрямків */
+.tick a,.betaf a{text-decoration:none;display:inline-flex;align-items:center;gap:6px;vertical-align:middle}.tgi{width:18px;height:18px;flex:none}
+.dchip{display:inline-flex;align-items:center;gap:8px}.dchip .ci{width:22px;height:22px;flex:none}
