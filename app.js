@@ -71,9 +71,9 @@ function goBack(){if(!stack.length)return;cur=stack.pop();cleanup();cleanup=func
 function go(m){nav(function(){doGo(m)},'m:'+m)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&stack.length&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){goBack()}});
 function doGo(m){S.mode=m;save(SKEY,S);document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});var bu=$('#burger');if(bu)bu.classList.toggle('on',!!$('#menu button.on'));
-  $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone')?'none':'';
-  $('#bar').style.display=(m==='add'||m==='home'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone')?'none':'';
-  cleanup();cleanup=function(){};({drone:function(){if(window.MEIGame)window.MEIGame.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},grammar:grammar,home:home,cards:cards,quiz:quiz,match:match,type:typ,list:list,add:add,sent:sentSets,listen:listenSets,irr:irregular,errors:errors})[m]()}
+  $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit')?'none':'';
+  $('#bar').style.display=(m==='add'||m==='home'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit')?'none':'';
+  cleanup();cleanup=function(){};({medkit:function(){if(window.MEIMed)window.MEIMed.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},drone:function(){if(window.MEIGame)window.MEIGame.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},grammar:grammar,home:home,cards:cards,quiz:quiz,match:match,type:typ,list:list,add:add,sent:sentSets,listen:listenSets,irr:irregular,errors:errors})[m]()}
 var cleanup=function(){};
 var API={$:$,esc:esc,shuffle:shuffle,playA:playA,speak:speak,mark:mark,words:function(){return W},home:function(){go('home')},setCleanup:function(f){cleanup=f}};
 function empty(){$('#main').innerHTML='<div class="res"><div class="big">Немає слів</div><p>У цій вибірці слів немає. Змініть тему або статус зверху (наприклад, «Усі слова»).</p></div>'}
@@ -333,22 +333,23 @@ function irregular(){var D=window.IRREG,mode='all',test=false,q='';
     IR[r[0]]=IR[r[0]]?0:1;save(IRK,IR);row.classList.toggle('kn',!!IR[r[0]])};
   chips();draw()}
 function quickBlock(){var l=quickPick();if(!l)return '';var w=l.theory.when,r=w.split('. ')[0].replace(/\.$/,'');return '<div class="quick"><div class="ql"><span class="tag">Швидкий урок · '+GX.length+' питань · близько 3 хвилин</span><b>'+esc(l.title)+' <span>· '+esc(l.uk)+'</span> '+gpill(l.id)+'</b><small>'+esc(r)+'.</small></div><button class="btn pri" id="qk">Пройти урок</button></div>'}
-var PROF=[['uav','Безпілотні системи',1],['','ППО',0],['','РЕБ',0],['','Зв\'язок',0],['','Артилерія',0],['','Розвідка',0],['','Логістика',0],['','Тактична медицина',0]];
+var PROF=[['uav','Безпілотні системи',1],['','ППО',0],['','РЕБ',0],['','Зв\'язок',0],['','Артилерія',0],['','Розвідка',0],['','Логістика',0],['med','Тактична медицина',2]];
 function setTrack(code){try{if(code)localStorage.setItem('milen_track',code);else localStorage.removeItem('milen_track')}catch(e){}location.reload()}
 function dirBlock(){var gen=!TRK;
   return '<section class="dirb"><h2>Обери свій напрямок або вивчай загальновійськову англійську</h2><div class="dirg">'+
   '<button class="dsub dgen'+(gen?' on':'')+'" id="dgen"><span class="dst">'+(gen?'Зараз обрано':'Обрати')+'</span><b>Загальновійськова англійська</b><span>Базова лексика для всіх: звання, підрозділи, зброя, накази, зв\'язок.</span></button>'+
   '<div class="dsub dprof'+(TRK?' on':'')+'"><span class="dst">'+(TRK?'Зараз обрано':'Спеціалізація')+'</span><b>Англійська для твоєї професії</b><span>Слова, тексти й вправи за твоєю спеціальністю.</span><div class="dchips">'+
-  PROF.map(function(p){var on=p[2]&&p[0]==='uav'&&TRK==='_uav';return '<button class="dchip'+(on?' on':'')+(p[2]?'':' soon')+'" data-p="'+(p[2]?p[0]:'')+'">'+p[1]+(p[2]?'':' <small>скоро</small>')+'</button>'}).join('')+'</div><div class="dnote" id="dnote"></div></div></div></section>'}
+  PROF.map(function(p){var on=p[2]&&p[0]==='uav'&&TRK==='_uav';return '<button class="dchip'+(on?' on':'')+(p[2]?'':' soon')+'" data-p="'+(p[2]?p[0]:'')+'">'+p[1]+(p[2]===2?' <small>гра</small>':p[2]?'':' <small>скоро</small>')+'</button>'}).join('')+'</div><div class="dnote" id="dnote"></div></div></div></section>'}
 function home(){var tot=W.length,done=W.filter(function(w){return st(w.id)==='done'}).length,pc=tot?Math.round(done/tot*100):0;
   var okSum=0;for(var k in P)okSum+=P[k].ok||0;var r=70,cir=2*Math.PI*r;
   var tiles=[['match','Пари','Знайдіть відповідність слова й перекладу. Найшвидший спосіб розім\'ятися.'],['cards','Картки','Переверніть картку й позначте, чи знаєте слово.'],['quiz','Тест','10 питань із чотирма варіантами відповіді.'],['type','Вписати','Побачте переклад і напишіть слово англійською.'],['grammar','Граматика','Наступний урок із теорією та п\'ятьма вправами. Усі уроки — у меню «Граматика» вгорі.'],['listen','Слухання','Прослухайте уривок і позначте твердження як True або False.'],['sent','Переклад речень','Складайте англійські речення за українським текстом: структура підрозділів.'],['list','Словник','Усі слова за темами, пошук і ваш прогрес.'],['add','Нові слова','Додайте слова, які задали на занятті.']];
+  tiles.splice(4,0,['medkit','Збери свою аптечку','Build your first aid kit: складіть аптечку й вивчіть назви.']);
   if(TRK)tiles.splice(4,0,['drone','Конструктор БпЛА','Зберіть FPV-дрон, називаючи деталі англійською.']);
   $('#main').innerHTML=dirBlock()+poolBlock()+
   quickBlock()+todayBlock()+'<div class="tiles">'+tiles.map(function(t){return '<button class="tile" data-g="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>'}).join('')+'</div>'+
   '<div class="facts"><div><b>'+tot+'</b>слів у словнику</div><div><b>'+CUSTOM.length+'</b>власних слів</div><div><b>'+okSum+'</b>правильних відповідей</div></div>'+
   '<div class="io"><button class="btn sm" id="exp">Зберегти прогрес у файл</button><label class="btn sm">Завантажити прогрес<input type="file" id="imp" accept=".json,application/json" hidden></label><span class="tag" id="iomsg"></span></div>';
-  poolBind();var dg=$('#dgen');if(dg)dg.onclick=function(){if(TRK)setTrack('')};document.querySelectorAll('.dchip').forEach(function(b){b.onclick=function(){if(b.dataset.p){if(TRK!=='_uav')setTrack(b.dataset.p)}else{var n=$('#dnote');if(n)n.textContent='Напрямок «'+b.textContent.replace('скоро','').trim()+'» у підготовці. Зараз доступні загальна англійська та безпілотні системи.'}}});var td=$('#tdy');if(td)td.onclick=function(){var q=todayQ();override=shuffle(q.due.concat(q.fresh));go('cards')};
+  poolBind();var dg=$('#dgen');if(dg)dg.onclick=function(){if(TRK)setTrack('')};document.querySelectorAll('.dchip').forEach(function(b){b.onclick=function(){if(b.dataset.p==='med')go('medkit');else if(b.dataset.p){if(TRK!=='_uav')setTrack(b.dataset.p)}else{var n=$('#dnote');if(n)n.textContent='Напрямок «'+b.textContent.replace('скоро','').trim()+'» у підготовці. Зараз доступні загальна англійська та безпілотні системи.'}}});var td=$('#tdy');if(td)td.onclick=function(){var q=todayQ();override=shuffle(q.due.concat(q.fresh));go('cards')};
   var qk=$('#qk');if(qk)qk.onclick=function(){var l=quickPick();nav(function(){quickIntro(l.id)},'q:'+l.id)};var ex=$('#exp');if(ex)ex.onclick=exportP;var im=$('#imp');if(im)im.onchange=importP;
   document.querySelectorAll('.tile').forEach(function(b){b.onclick=function(){if(b.dataset.g==='grammar'){var l=quickPick();if(l)return nav(function(){lesson(l.id)},'l:'+l.id)}go(b.dataset.g)}});var qb=$('.quick');if(qb)qb.onclick=function(e){if(!e.target.closest('button'))$('#qk').click()}}
 
@@ -422,6 +423,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.10',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.11',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
