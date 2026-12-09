@@ -275,3 +275,18 @@ button.dsub{cursor:pointer}button.dsub:hover{border-color:var(--acc)}.dsub.on{bo
 .beta{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:var(--lrbg);color:var(--lr);border:1px solid var(--lr);vertical-align:middle}
 .betab{display:flex;gap:10px;align-items:flex-start;background:var(--lrbg);border:1.5px solid var(--lr);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.4;color:var(--fg)}
 .betab a,.betaf a{color:var(--acc);font-weight:700;white-space:nowrap}.betab .beta{flex:none;margin-top:2px}.betaf{font-size:13px}
+
+/* v3.13: бігуча стрічка */
+.betab{align-items:center}.tk{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tkin{display:inline-flex;white-space:nowrap;animation:tkm 26s linear infinite;will-change:transform}.tkin:hover,.tkin:active{animation-play-state:paused}
+.tki{padding-right:56px;font-size:15px}
+@keyframes tkm{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tkin{animation:none;white-space:normal;display:block}.tkin .tki:nth-child(2){display:none}.tk{-webkit-mask-image:none;mask-image:none}}
+
+/* v3.13: бігучий рядок бета-інформації */
+.tick{overflow:hidden;background:var(--lrbg);border-top:1.5px solid var(--lr);border-bottom:1.5px solid var(--lr);font-size:14px;color:var(--fg)}
+.tickt{display:inline-flex;white-space:nowrap;animation:tickmv 32s linear infinite;will-change:transform}
+.tickt>span{padding:8px 48px 8px 0}.tick:hover .tickt,.tick:active .tickt{animation-play-state:paused}
+.tick a{color:var(--acc);font-weight:700}.tick .beta{margin-right:6px}
+@keyframes tickmv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tickt{animation:none;display:block;white-space:normal;padding:8px 14px}.tickt>span:last-child{display:none}.tickt>span{padding:0}}
