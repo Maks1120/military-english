@@ -1,8 +1,8 @@
 (function(){
 'use strict';
 var V=window.VOCAB,BASE=V.words,T=V.topics.concat([{uk:'Мої слова',en:'My words'}]),MYT=T.length-1,W=[];
-var KEY='milen_progress_v1',SKEY='milen_settings_v1',CKEY='milen_custom_v1',GKEY='milen_grammar_v1',DKEY='milen_daily_v1',GOAL=20,IV=[0,1,3,7];
-var PKEY='milen_pool_v1',PL={ids:[],s:0,r:{},n:0},POOLN=10,CARRYN=6;var P={},S={topic:'all',dir:'en',status:'all',mode:'home'},CUSTOM=[];
+var TRK=window.TRK||'';var KEY='milen_progress_v1'+TRK,SKEY='milen_settings_v1'+TRK,CKEY='milen_custom_v1'+TRK,GKEY='milen_grammar_v1',DKEY='milen_daily_v1'+TRK,GOAL=20,IV=[0,1,3,7];
+var PKEY='milen_pool_v1'+TRK,PL={ids:[],s:0,r:{},n:0},POOLN=10,CARRYN=6;var P={},S={topic:'all',dir:'en',status:'all',mode:'home'},CUSTOM=[];
 function load(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 P=load(KEY,{});var GP=load(GKEY,{});CUSTOM=load(CKEY,[]);var s0=load(SKEY,{});for(var k in s0)S[k]=s0[k];
@@ -34,7 +34,7 @@ function pool(){return W.filter(function(w){return (S.topic==='all'||w.t==S.topi
 function pick(n){ if(override){var o=override;override=null;return o}
   var k={};var p=pool();p.forEach(function(w){k[w.id]=box(w.id)+(Math.random()-.5)*1.6-(w.custom&&st(w.id)==='new'?3:0)});p.sort(function(a,b){return k[a.id]-k[b.id]});return p.slice(0,n)}
 function counts(){var c={'new':0,hard:0,learn:0,done:0};W.forEach(function(w){c[st(w.id)]++});return c}
-function stat(){var c=counts();$('#stat').innerHTML='Вивчено <b>'+c.done+'</b> із '+W.length;var l=$('#lsum');if(l)l.innerHTML=sum()}
+function stat(){var c=counts();$('#stat').innerHTML=(TRK?'Напрям: <b>'+window.TRKNAME+'</b> · ':'')+'Вивчено <b>'+c.done+'</b> із '+W.length;var l=$('#lsum');if(l)l.innerHTML=sum()}
 function sum(){var c=counts();return '<span class="pill s-done">Вивчено '+c.done+'</span> <span class="pill s-learn">Вчу '+c.learn+'</span> <span class="pill s-hard">Складні '+c.hard+'</span> <span class="pill s-new">Нові '+c['new']+'</span>'}
 function pickVoice(){try{var v=speechSynthesis.getVoices().filter(function(x){return /^en/i.test(x.lang)});if(!v.length)return null;var sc=function(x){var n=x.name,r=0;if(/^en[-_]GB/i.test(x.lang))r+=10;else if(/^en[-_]AU|^en[-_]IE/i.test(x.lang))r+=4;if(/premium|enhanced|siri/i.test(n))r+=6;if(/daniel|oliver|serena|kate|jamie/i.test(n))r+=3;if(/google uk/i.test(n))r+=3;if(/compact|eloquence|grandpa|grandma|shelley|sandy|reed|rocko|flo|whisper|zarvox|trinoids|bells|bad news|good news|bahh|boing|bubbles|cellos|deranged|hysterical|jester|organ|superstar|wobble/i.test(n))r-=20;return r};v.sort(function(a,b){return sc(b)-sc(a)});return v[0]}catch(e){return null}}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,''));var v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=.88*(window._rate||1);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -54,8 +54,10 @@ $('#dir').value=S.dir;$('#status').value=S.status;
 sel.onchange=function(){S.topic=sel.value;save(SKEY,S);doGo(S.mode)};
 $('#dir').onchange=function(e){S.dir=e.target.value;save(SKEY,S);doGo(S.mode)};
 $('#status').onchange=function(e){S.status=e.target.value;save(SKEY,S);doGo(S.mode)};
-var rs=0;$('#reset').onclick=function(){var b=$('#reset');if(!rs){rs=1;b.textContent='Натисніть ще раз, щоб скинути прогрес';setTimeout(function(){rs=0;b.textContent='Скинути прогрес'},3000)}else{rs=0;b.textContent='Скинути прогрес';P={};try{localStorage.setItem('milen_reset_v1',String(Date.now()))}catch(e){}save(KEY,P);stat();doGo(S.mode)}};
+var rs=0;$('#reset').onclick=function(){var b=$('#reset');if(!rs){rs=1;b.textContent='Натисніть ще раз, щоб скинути прогрес';setTimeout(function(){rs=0;b.textContent='Скинути прогрес'},3000)}else{rs=0;b.textContent='Скинути прогрес';P={};try{localStorage.setItem('milen_reset_v1'+TRK,String(Date.now()))}catch(e){}save(KEY,P);stat();doGo(S.mode)}};
 document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.onclick=function(){closeMenu();go(b.dataset.m)}});
+document.querySelectorAll('#menu [data-trk]').forEach(function(b){var t=b.dataset.trk==='uav'?'_uav':'';b.classList.toggle('on',t===TRK);b.onclick=function(){if(t===TRK){closeMenu();return}try{if(b.dataset.trk)localStorage.setItem('milen_track',b.dataset.trk);else localStorage.removeItem('milen_track')}catch(e){}location.reload()}});
+var md=$('#mdrone');if(md)md.hidden=!TRK;
 function closeMenu(){var m=$('#menu'),b=$('#burger');if(m){m.hidden=true;b.setAttribute('aria-expanded','false')}}
 $('#burger').onclick=function(e){e.stopPropagation();var m=$('#menu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',o?'true':'false')};
 document.addEventListener('click',function(e){if(!e.target.closest('.mw'))closeMenu()});
@@ -69,10 +71,11 @@ function goBack(){if(!stack.length)return;cur=stack.pop();cleanup();cleanup=func
 function go(m){nav(function(){doGo(m)},'m:'+m)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&stack.length&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){goBack()}});
 function doGo(m){S.mode=m;save(SKEY,S);document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});var bu=$('#burger');if(bu)bu.classList.toggle('on',!!$('#menu button.on'));
-  $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors')?'none':'';
-  $('#bar').style.display=(m==='add'||m==='home'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors')?'none':'';
-  cleanup();cleanup=function(){};({grammar:grammar,home:home,cards:cards,quiz:quiz,match:match,type:typ,list:list,add:add,sent:sentSets,listen:listenSets,irr:irregular,errors:errors})[m]()}
+  $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone')?'none':'';
+  $('#bar').style.display=(m==='add'||m==='home'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone')?'none':'';
+  cleanup();cleanup=function(){};({drone:function(){if(window.MEIGame)window.MEIGame.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},grammar:grammar,home:home,cards:cards,quiz:quiz,match:match,type:typ,list:list,add:add,sent:sentSets,listen:listenSets,irr:irregular,errors:errors})[m]()}
 var cleanup=function(){};
+var API={$:$,esc:esc,shuffle:shuffle,playA:playA,speak:speak,mark:mark,words:function(){return W},home:function(){go('home')},setCleanup:function(f){cleanup=f}};
 function empty(){$('#main').innerHTML='<div class="res"><div class="big">Немає слів</div><p>У цій вибірці слів немає. Змініть тему або статус зверху (наприклад, «Усі слова»).</p></div>'}
 function front(w,d){return d==='en'?w.en:w.uk}function back(w,d){return d==='en'?w.uk:w.en}
 
@@ -216,9 +219,9 @@ function poolBind(){var A=function(i,f){var e=$(i);if(e)e.onclick=f};
   A('#prep',function(){var b=$('#prep');if(b.dataset.c){newPool();home()}else{b.dataset.c=1;b.textContent='Точно замінити? Етапи скинуться'}});
   document.querySelectorAll('.stp').forEach(function(b){b.onclick=function(){var k=+b.dataset.k;nav(function(){pstage(k)},'p:'+k)}})}
 /* ---------- sentences (translation) ---------- */
-var SKEY2='milen_sent_v1',SB=load(SKEY2,{});
+var SKEY2='milen_sent_v1'+TRK,SB=load(SKEY2,{});
 function sentSets(){var D=window.SENTENCES.sets;
-  $('#main').innerHTML='<h2 style="margin:0 0 4px">Переклад речень</h2><p style="color:var(--mute);margin:0 0 16px">Українське речення — ви складаєте англійське зі слів. Речення підібрані за темою «Структура підрозділів».</p><div class="exl">'+D.map(function(d,i){var r=SB[d.id];return '<button class="exb" data-i="'+i+'"><span class="en">'+(i+1)+'</span><span class="et"><b>'+esc(d.title)+'</b><small>'+d.items.length+' речень</small></span>'+(r?'<span class="eb'+(r.b>=r.n?' full':'')+'">'+r.b+'/'+r.n+'</span>':'<span class="eb off">нова</span>')+'</button>'}).join('')+'</div>';
+  $('#main').innerHTML='<h2 style="margin:0 0 4px">Переклад речень</h2><p style="color:var(--mute);margin:0 0 16px">Українське речення — ви складаєте англійське зі слів. Речення підібрані за темою «'+(TRK?'БпЛА':'Структура підрозділів')+'».</p><div class="exl">'+D.map(function(d,i){var r=SB[d.id];return '<button class="exb" data-i="'+i+'"><span class="en">'+(i+1)+'</span><span class="et"><b>'+esc(d.title)+'</b><small>'+d.items.length+' речень</small></span>'+(r?'<span class="eb'+(r.b>=r.n?' full':'')+'">'+r.b+'/'+r.n+'</span>':'<span class="eb off">нова</span>')+'</button>'}).join('')+'</div>';
   document.querySelectorAll('.exb').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;nav(function(){sentSet(i)},'s:'+i)}})}
 function sentSet(i){var d=window.SENTENCES.sets[i];
   $('#main').innerHTML='<h2 style="margin:0 0 4px">'+esc(d.title)+'</h2><div class="row" style="justify-content:flex-start;margin:12px 0"><button class="btn pri" id="sgo">Складати речення ('+d.items.length+')</button><button class="btn" id="sgo2">Перемішати</button></div><div class="sl">'+d.items.map(function(x,j){return '<div class="si"><span class="sn">'+(j+1)+'</span><div><b>'+esc(x.a[0])+'</b><br><span style="color:var(--mute)">'+esc(x.u)+'</span></div></div>'}).join('')+'</div>';
@@ -236,7 +239,7 @@ function sentRound(i,mix){var d=window.SENTENCES.sets[i],q=mix?shuffle(d.items):
     $('#gchk').onclick=chk;window._ok=chk}
   var hk=function(e){if(e.key==='Enter'&&window._ok){e.preventDefault();window._ok()}};document.addEventListener('keydown',hk);cleanup=function(){document.removeEventListener('keydown',hk);window._ok=null};render()}
 /* ---------- listening ---------- */
-var LKEY='milen_listen_v1',LB=load(LKEY,{});
+var LKEY='milen_listen_v1'+TRK,LB=load(LKEY,{});
 function listenSets(){var D=window.LISTEN,wr=LB.lw,dr=LB.ld;
   var tile=function(id,n,t,s,r){return '<button class="exb" id="'+id+'"><span class="en">'+n+'</span><span class="et"><b>'+t+'</b><small>'+s+'</small></span>'+(r?'<span class="eb'+(r.b>=r.n?' full':'')+'">'+r.b+'/'+r.n+'</span>':'<span class="eb off">нова</span>')+'</button>'};
   $('#main').innerHTML='<h2 style="margin:0 0 4px">Слухання</h2><p style="color:var(--mute);margin:0 0 16px">Слухайте англійською й виконуйте вправи. Усі записи можна повторювати скільки завгодно.</p><h3 style="margin:8px 0 10px">Окремі слова й речення</h3><div class="exl">'+tile('lw1','A','Слово на слух','Почуйте слово — оберіть переклад (слова вашого пулу)',wr)+tile('ld1','B','Диктант речень','Почуйте речення — впишіть його англійською',dr)+'</div><h3 style="margin:22px 0 10px">Уривки</h3><div class="sl">'+D.map(function(d,i){var r=LB[d.id],g=LB['g'+d.id];return '<div class="si lrow"><span class="sn">'+(i+1)+'</span><div style="flex:1;min-width:0"><b>'+esc(d.title)+'</b></div><button class="btn sm" data-t="'+i+'">True / False'+(r?' · '+r.b+'/'+r.n:'')+'</button><button class="btn sm" data-g="'+i+'">Пропуски'+(g?' · '+g.b+'/'+g.n:'')+'</button></div>'}).join('')+'</div>';
@@ -333,6 +336,7 @@ function quickBlock(){var l=quickPick();if(!l)return '';var w=l.theory.when,r=w.
 function home(){var tot=W.length,done=W.filter(function(w){return st(w.id)==='done'}).length,pc=tot?Math.round(done/tot*100):0;
   var okSum=0;for(var k in P)okSum+=P[k].ok||0;var r=70,cir=2*Math.PI*r;
   var tiles=[['match','Пари','Знайдіть відповідність слова й перекладу. Найшвидший спосіб розім\'ятися.'],['cards','Картки','Переверніть картку й позначте, чи знаєте слово.'],['quiz','Тест','10 питань із чотирма варіантами відповіді.'],['type','Вписати','Побачте переклад і напишіть слово англійською.'],['grammar','Граматика','Наступний урок із теорією та п\'ятьма вправами. Усі уроки — у меню «Граматика» вгорі.'],['listen','Слухання','Прослухайте уривок і позначте твердження як True або False.'],['sent','Переклад речень','Складайте англійські речення за українським текстом: структура підрозділів.'],['list','Словник','Усі слова за темами, пошук і ваш прогрес.'],['add','Нові слова','Додайте слова, які задали на занятті.']];
+  if(TRK)tiles.splice(4,0,['drone','Конструктор БпЛА','Зберіть FPV-дрон, називаючи деталі англійською.']);
   $('#main').innerHTML=poolBlock().replace('class="pool"','class="pool" style="margin-top:0"')+
   quickBlock()+todayBlock()+'<div class="tiles">'+tiles.map(function(t){return '<button class="tile" data-g="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>'}).join('')+'</div>'+
   '<div class="facts"><div><b>'+tot+'</b>слів у словнику</div><div><b>'+CUSTOM.length+'</b>власних слів</div><div><b>'+okSum+'</b>правильних відповідей</div></div>'+
@@ -411,6 +415,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.8',VDATE='2026-12-08';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.9',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();

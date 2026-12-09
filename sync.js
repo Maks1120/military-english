@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 var KEYS=['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_grammar_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_irr_v1','milen_irrd_v1','milen_reset_v1'];
+['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_reset_v1'].forEach(function(k){KEYS.push(k+'_uav')});
 var TSK='milen_ts_v1',LWW={"milen_settings_v1":1};
 var ts={};try{ts=JSON.parse(localStorage.getItem(TSK)||'{}')||{}}catch(e){}
 var _set=Storage.prototype.setItem,applying=false,timer=null,user=null,busy=false,db=null,auth=null,ready=false;
@@ -15,15 +16,15 @@ function daily(a,b){if(!a)return b;if(!b)return a;var n=(b.d>a.d||(b.d===a.d&&(b
 function cust(a,b){var r=(a||[]).slice(),seen={};r.forEach(function(c){seen[c.id]=1});(b||[]).forEach(function(c){if(!seen[c.id]){r.push(c);seen[c.id]=1}});return r}
 function poolm(a,b){a=a||{};b=b||{};if((b.n||0)!==(a.n||0))return (b.n||0)>(a.n||0)?b:a;if((b.s||0)!==(a.s||0))return (b.s||0)>(a.s||0)?b:a;var ka=Object.keys(a.r||{}).length,kb=Object.keys(b.r||{}).length;return kb>ka?b:a}
 function pj(s){try{return s==null?undefined:JSON.parse(s)}catch(e){return undefined}}
-function merge(rd,rt){var out={},lr=+(localStorage.getItem('milen_reset_v1')||0),rr=+(pj(rd['milen_reset_v1'])||0);
- KEYS.forEach(function(k){var L=pj(localStorage.getItem(k)),R=pj(rd[k]),m;
+function merge(rd,rt){var out={};
+ KEYS.forEach(function(k){var sx=/_uav$/.test(k)?'_uav':'',b=k.slice(0,k.length-sx.length),lr=+(localStorage.getItem('milen_reset_v1'+sx)||0),rr=+(pj(rd['milen_reset_v1'+sx])||0),L=pj(localStorage.getItem(k)),R=pj(rd[k]),m;
   if(R===undefined)m=L;else if(L===undefined)m=R;
-  else if(k==='milen_progress_v1')m=lr>rr?L:rr>lr?R:prog(L,R);
-  else if(k==='milen_daily_v1')m=daily(L,R);
-  else if(k==='milen_custom_v1')m=cust(L,R);
-  else if(k==='milen_pool_v1')m=poolm(L,R);
-  else if(k==='milen_reset_v1')m=Math.max(lr,rr);
-  else if(LWW[k])m=((rt&&rt[k])||0)>(ts[k]||0)?R:L;
+  else if(b==='milen_progress_v1')m=lr>rr?L:rr>lr?R:prog(L,R);
+  else if(b==='milen_daily_v1')m=daily(L,R);
+  else if(b==='milen_custom_v1')m=cust(L,R);
+  else if(b==='milen_pool_v1')m=poolm(L,R);
+  else if(b==='milen_reset_v1')m=Math.max(lr,rr);
+  else if(LWW[b])m=((rt&&rt[k])||0)>(ts[k]||0)?R:L;
   else m=gen(L,R,((rt&&rt[k])||0)>(ts[k]||0));
   if(m!==undefined)out[k]=m});return out}
 function status(t,err){var e=document.getElementById('syncst');if(e){e.textContent=t;e.className=err?'err':''}var c=document.getElementById('acc');if(c){c.dataset.st=err?'err':/^(Синхронізація|Вхід)/.test(t)?'busy':'ok';c.title=(user?(user.email||'Обліковий запис')+(t?' · '+t:''):'Не авторизовано · натисніть, щоб увійти')}}
