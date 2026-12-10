@@ -43,6 +43,7 @@ var AUE=null,ptok=0;function playA(src,fb){try{speechSynthesis.cancel()}catch(e)
 function sayW(w){if(w.custom)return speak(w.en);playA('audio/w'+w.id+'.mp3',w.en)}
 function sayS(w){var t=exPlain(w);if(!t)return sayW(w);playA('audio/s'+w.id+'.mp3',t)}
 function dirOf(){return S.dir==='mix'?(Math.random()<.5?'en':'uk'):S.dir}
+function ukn(s){return String(s).toLowerCase().replace(/[’ʼ`']/g,"'").replace(/\s+/g,' ').trim()}
 function norm(s){return s.toLowerCase().replace(/[’']/g,"'").replace(/\(.*?\)/g,' ').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()}
 function accepted(w){var a=[norm(w.en),norm(w.en.replace(/\(.*?\)/g,''))];var m=w.en.match(/\((.*?)\)/);if(m)a.push(norm(m[1]));w.en.split('/').forEach(function(x){a.push(norm(x))});return a}
 
@@ -145,7 +146,7 @@ function listSw(a){return '<div class="sw"><button class="swb'+(a==='w'?' on':''
 function listSwBind(){var s1=$('#sw1'),s2=$('#sw2');if(s1)s1.onclick=function(){go('list')};if(s2)s2.onclick=function(){go('irr')}}
 function list(){var h=listSw('w')+'<div id="lsum" style="margin-bottom:12px">'+sum()+'</div><input class="inp search" id="q" placeholder="Пошук: англійською або українською" style="font-size:20px;text-align:left"><div id="out"></div>';$('#main').innerHTML=h;listSwBind();
   function draw(){var f=norm($('#q').value),fu=$('#q').value.toLowerCase().trim(),o='',last=-1,n=0;
-    W.forEach(function(w){if(S.topic!=='all'&&w.t!=S.topic)return;if(!okSt(w))return;if(fu&&norm(w.en).indexOf(f)<0&&w.uk.toLowerCase().indexOf(fu)<0)return;
+    W.forEach(function(w){if(S.topic!=='all'&&w.t!=S.topic)return;if(!okSt(w))return;if(fu&&!((f&&norm(w.en).indexOf(f)>=0)||ukn(w.uk).indexOf(ukn(fu))>=0))return;
       if(w.t!==last){if(last>=0)o+='</div>';o+='<div class="list" style="margin-bottom:16px"><div class="th">'+esc(T[w.t].en)+' / '+esc(T[w.t].uk)+'</div>';last=w.t}
       o+='<div class="li s-'+st(w.id)+'">'+pill(w.id)+'<b>'+esc(w.en)+'</b><span>'+esc(w.uk)+'</span><button class="btn sm" data-s="'+w.id+'">Прослухати</button></div>';n++});
     if(last>=0)o+='</div>';$('#out').innerHTML=n?o:'<p style="color:var(--mute)">Нічого не знайдено.</p>'}
@@ -445,6 +446,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.34',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.35',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
