@@ -70,6 +70,11 @@ function nav(fn,key){if(cur&&cur.key!==key)stack.push(cur);if(stack.length>40)st
 function goBack(){if(!stack.length){if(S.mode!=='hub')go('hub');return}cur=stack.pop();cleanup();cleanup=function(){};cur.fn();backBtn();window.scrollTo(0,0)}
 function go(m){nav(function(){doGo(m)},'m:'+m)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(stack.length||S.mode!=='hub')&&document.activeElement&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){goBack()}});
+/* Кнопка «Назад» у браузері: лишаємося в додатку (сторінка входу Google в історії не відкривається) */
+try{history.replaceState({mei:'base'},'');history.pushState({mei:'app'},'');
+window.addEventListener('popstate',function(){if(history.state&&history.state.mei==='app')return;
+ if(document.querySelector('#menu.open,#menu:not([hidden])')&&0){}
+ goBack();try{history.pushState({mei:'app'},'')}catch(e){}})}catch(e){}
 function doGo(m){S.mode=m;save(SKEY,S);document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});var bu=$('#burger');if(bu)bu.classList.toggle('on',!!$('#menu button.on'));
   $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit'||m==='hub')?'none':'';
   $('#bar').style.display=(m==='add'||m==='home'||m==='hub'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit')?'none':'';
@@ -440,6 +445,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.29',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.30',VDATE='2026-12-09';var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
