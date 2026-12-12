@@ -30,7 +30,7 @@ function fmtMsg(a){return a.join(', ')+'.'}
 function menu(){clr();var b=best();
  var h='<div class="dg"><h2 style="margin:0">Радіообмін</h2><div class="tag" style="margin:2px 0 8px">Radio procedure</div><p style="color:var(--mute);margin:0 0 14px">Складайте радіоповідомлення за процедурою й вчіть фонетичний алфавіт НАТО.</p><div class="dmodes">';
  h+='<button class="dm" data-m="1"><b>Режим 1. Склади повідомлення</b><span>З блоків фраз складіть правильну радіопередачу: позивні, «this is», текст, «over» або «out».</span>'+(b.m1?'<em>Найкраще: '+b.m1.s+' з '+b.m1.n+'</em>':'')+'</button>';
- h+='<button class="dm" data-m="2"><b>Режим 2. Фонетичний алфавіт</b><span>Продиктуйте код: для кожного символу виберіть слово алфавіту НАТО.</span>'+(b.m2?'<em>Найкраще: '+b.m2.s+' з '+b.m2.n+'</em>':'')+'</button></div>';
+ h+='<button class="dm" data-m="2"><b>Режим 2. Фонетичний алфавіт</b><span>Введіть слово алфавіту НАТО для кожного символу коду (є підказка).</span>'+(b.m2?'<em>Найкраще: '+b.m2.s+' з '+b.m2.n+'</em>':'')+'</button></div>';
  h+='<div class="rgref"><b>Правила процедури</b><ul><li><b>over</b> — я закінчив, чекаю відповіді.</li><li><b>out</b> — зв\'язок завершено, відповіді не потрібно.</li><li>Ніколи не кажіть «over and out» разом.</li><li><b>wilco</b> — зрозумів і виконаю. <b>Roger</b> — прийняв.</li><li>Спершу позивний того, кого викликаєте, потім «this is» і свій позивний.</li></ul></div></div>';
  A.$('#main').innerHTML=h;A.$('#main').querySelectorAll('.dm').forEach(function(b){b.onclick=function(){start(+b.dataset.m)}})}
 function start(m){clr();var N=m===1?8:10;
@@ -58,17 +58,23 @@ function check1(){if(G.done||!G.sel.length)return;var s=G.q[G.i],ok=G.sel.length
  say(fmtMsg(s.b));A.$('#rcheck').textContent=G.i+1>=G.n?'Результат':'Далі';A.$('#rcheck').disabled=false;A.$('#rcheck').onclick=next}
 /* mode 2 */
 function r2(){var code=G.q[G.i];G.chars=code.replace(/ /g,'').split('');G.k=0;G.sp=[];G.mis=0;draw2()}
-function opts(c){var o=[NATO[c]],ks=Object.keys(NATO).filter(function(x){return x!==c});A.shuffle(ks);for(var i=0;o.length<4&&i<ks.length;i++)if(o.indexOf(NATO[ks[i]])<0)o.push(NATO[ks[i]]);return A.shuffle(o)}
+var ALT={Alfa:['alpha'],Juliett:['juliet'],Whiskey:['whisky'],'X-ray':['xray','x ray'],Niner:['nine'],Quebec:['quebeck','kebec']};
+function norm(t){return t.toLowerCase().replace(/[^a-z ]/g,function(c){return c==='-'?'':''}).replace(/\s+/g,' ').trim()}
+function okWord(c,v){v=norm(v);var w=NATO[c];if(v===norm(w))return true;return (ALT[w]||[]).some(function(a){return norm(a)===v})}
+function hint(c,lv){var w=NATO[c];return w.charAt(0)+(lv>1?w.charAt(1):'')+w.slice(lv>1?2:1).replace(/[A-Za-z]/g,' _').replace(/-/g,'-')}
 function draw2(){var code=G.q[G.i],c=G.chars[G.k];
- var h='<div class="dg">'+head()+'<div class="dq">Продиктуйте код за фонетичним алфавітом</div><div class="rgcode">'+code.split('').map(function(ch){return ch===' '?'<span class="rgsp"></span>':'<span'+(ch===c&&false?'':'')+'>'+ch+'</span>'}).join('')+'</div>'+
+ var h='<div class="dg">'+head()+'<div class="dq">Продиктуйте код за фонетичним алфавітом</div><div class="rgcode">'+code.split('').map(function(ch){return ch===' '?'<span class="rgsp"></span>':'<span>'+ch+'</span>'}).join('')+'</div>'+
   '<div class="rgline">'+(G.sp.length?G.sp.map(function(w){return '<span class="rgb on">'+w+'</span>'}).join(''):'<span class="rgph">Тут з\'являтимуться слова</span>')+'</div>'+
-  '<div class="dq" style="font-size:17px">Символ: <b class="rgbig">'+c+'</b></div><div class="dsubx" id="rfb"></div><div class="dopts">'+opts(c).map(function(o){return '<button class="dopt" data-o="'+o+'">'+o+'</button>'}).join('')+'</div></div>';
- A.$('#main').innerHTML=h;A.$('#rback').onclick=menu;
- A.$('#main').querySelectorAll('.dopt').forEach(function(b){b.onclick=function(){pick2(b)}})}
-function pick2(b){var c=G.chars[G.k];if(b.dataset.o===NATO[c]){G.sp.push(NATO[c]);say(NATO[c]);G.k++;
-  if(G.k>=G.chars.length){if(G.mis===0)G.score++;else G.err++;A.$('#main').querySelectorAll('.dopt').forEach(function(x){x.disabled=true});var fb=A.$('#rfb');fb.className='dsubx '+(G.mis?'bad':'good');fb.innerHTML=(G.mis?'Код складено, помилок: '+G.mis:'✓ Без помилок!')+'<br><b>'+A.esc(G.sp.join(' '))+'</b>';T(next,1800)}
-  else T(draw2,350)}
- else{G.mis++;b.classList.add('bad');b.disabled=true;A.$('#rfb').className='dsubx bad';A.$('#rfb').textContent='Не те слово. Спробуйте ще.'}}
+  '<div class="dq" style="font-size:17px">Символ: <b class="rgbig">'+c+'</b></div><div class="dsubx" id="rfb"></div>'+
+  '<form id="rform" autocomplete="off"><input id="rin" class="rgin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Введіть слово англійською" aria-label="Слово"><div class="row"><button class="btn" type="submit">Далі</button><button class="btn" type="button" id="rhint">Підказка</button></div></form></div>';
+ A.$('#main').innerHTML=h;A.$('#rback').onclick=menu;G.hl=0;
+ var inp=A.$('#rin');try{inp.focus()}catch(e){}
+ A.$('#rhint').onclick=function(){G.hl++;G.mis+=G.hl===1?1:0;var fb=A.$('#rfb');fb.className='dsubx bad';fb.innerHTML='Підказка: <b class="rgbig">'+hint(c,G.hl)+'</b>';inp.focus()};
+ A.$('#rform').onsubmit=function(e){e.preventDefault();var v=inp.value;if(!v.trim())return;
+  if(okWord(c,v)){G.sp.push(NATO[c]);say(NATO[c]);G.k++;
+   if(G.k>=G.chars.length){if(G.mis===0)G.score++;else G.err++;inp.disabled=true;A.$('#rhint').disabled=true;var fb=A.$('#rfb');fb.className='dsubx '+(G.mis?'bad':'good');fb.innerHTML=(G.mis?'Код складено, помилок: '+G.mis:'✓ Без помилок!')+'<br><b>'+A.esc(G.sp.join(' '))+'</b>';T(next,2000)}
+   else T(draw2,300)}
+  else{G.mis++;inp.value='';var fb=A.$('#rfb');fb.className='dsubx bad';fb.textContent='Не те слово. Спробуйте ще'+(G.mis>1?' або натисніть «Підказка».':'.');inp.focus()}}}
 function next(){G.i++;if(G.i>=G.n)return done();render()}
 function done(){clr();save(G.m,G.score,G.n);
  A.$('#main').innerHTML='<div class="dg"><div class="res"><div class="big">'+(G.score>=G.n*0.8?'Відмінний зв\'язок!':G.score>=G.n*0.5?'Зв\'язок стабільний':'Потрібне тренування')+'</div><p>Результат: <b>'+G.score+' з '+G.n+'</b></p><div class="row"><button class="btn" id="ragain">Ще раз</button><button class="btn" id="rmenu">До режимів</button></div></div></div>';
