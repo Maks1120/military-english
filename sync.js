@@ -69,24 +69,8 @@ function render(view,pref){var g=gel('gate');if(!g)return;g.hidden=false;var pv=
   gel('gv3').onclick=function(){auth.signOut()};return}
  if(view==='consent'){h+='<p class="gs">Умови користування</p><p style="font-size:15px;text-align:center;margin:0 0 14px">Щоб користуватися застосунком, потрібно погодитися з Умовами та Політикою конфіденційності.</p>'+ckHtml()+'<div class="gerr" id="gmsg"></div><button class="btn pri" id="gca">Продовжити</button><button class="btn" id="gco">Вийти</button>'+pv+'</div>';g.innerHTML=h;
   gel('gca').onclick=function(){if(!gel('gc').checked){gmsg('Поставте позначку згоди, щоб продовжити.',1);return}setConsent();enter()};gel('gco').onclick=function(){auth.signOut()};return}
- var reg=view==='register',rst=view==='reset';
- h+='<p class="gs">'+(rst?'Відновлення пароля':reg?'Реєстрація':'Вхід в обліковий запис')+'</p>';
- if(!rst){h+='<div class="gt"><button class="btn'+(reg?'':' pri')+'" id="gtl">Вхід</button><button class="btn'+(reg?' pri':'')+'" id="gtr">Реєстрація</button></div><button class="btn" id="gg">Продовжити через Google</button><div class="gor">або електронною поштою</div>'}
- h+='<input class="inp" id="ge" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Електронна пошта" value="'+esc2(pref||'')+'">';
- if(!rst)h+='<input class="inp" id="gp" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="Пароль'+(reg?' (мінімум 8 символів)':'')+'">';
- if(reg)h+='<input class="inp" id="gp2" type="password" autocomplete="new-password" placeholder="Повторіть пароль">';
- if(!rst)h+=ckHtml();h+='<div class="gerr" id="gmsg"></div><button class="btn pri" id="gsub">'+(rst?'Надіслати лист для відновлення':reg?'Зареєструватися':'Увійти')+'</button>';
- h+=rst?'<button class="gl2" id="gback">Назад до входу</button>':(reg?'<p class="gs" style="margin:6px 0 0">Після реєстрації ми надішлемо лист для підтвердження пошти.</p>':'<button class="gl2" id="gfor">Забули пароль?</button>');h+=pv+'</div>';g.innerHTML=h;
- var E=gel('ge');
- if(!rst){gel('gtl').onclick=function(){render('login',E.value)};gel('gtr').onclick=function(){render('register',E.value)};gel('gg').onclick=function(){if(!gel('gc').checked){gmsg('Для входу через Google потрібна згода з Умовами та Політикою конфіденційності.',1);return}setConsent();login()}}
- if(gel('gfor'))gel('gfor').onclick=function(){render('reset',E.value)};if(gel('gback'))gel('gback').onclick=function(){render('login',E.value)};
- function go(){var em=E.value.trim();gmsg('');
-  if(rst){if(!em){gmsg('Введіть адресу електронної пошти.',1);return}auth.sendPasswordResetEmail(em).then(function(){gmsg('Якщо така адреса зареєстрована, лист для відновлення вже надіслано.')}).catch(function(e){gmsg(aerr(e&&e.code,e),1)});return}
-  var pw=gel('gp').value;if(!em||!pw){gmsg('Введіть пошту та пароль.',1);return}
-  if(reg){if(!gel('gc').checked){gmsg('Для реєстрації потрібна згода з Умовами та Політикою конфіденційності.',1);return}if(pw.length<8){gmsg(ERR['auth/weak-password'],1);return}if(pw!==gel('gp2').value){gmsg('Паролі не збігаються.',1);return}
-   auth.createUserWithEmailAndPassword(em,pw).then(function(c){user=c.user;setConsent();return c.user.sendEmailVerification()}).then(function(){render('verify')}).catch(function(e){gmsg(aerr(e&&e.code,e),1)})}
-  else auth.signInWithEmailAndPassword(em,pw).catch(function(e){gmsg(aerr(e&&e.code,e),1)})}
- gel('gsub').onclick=go;[E,gel('gp'),gel('gp2')].forEach(function(x){if(x)x.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();go()}}})}
+ h+='<p class="gs">Вхід в обліковий запис</p><p style="font-size:15px;text-align:center;margin:0 0 14px">Увійдіть за допомогою акаунта Google, щоб зберігати прогрес між пристроями.</p>'+ckHtml()+'<div class="gerr" id="gmsg"></div><button class="btn pri" id="gg">Увійти через Google</button>'+pv+'</div>';g.innerHTML=h;
+ gel('gg').onclick=function(){if(!gel('gc').checked){gmsg('Для входу через Google потрібна згода з Умовами та Політикою конфіденційності.',1);return}setConsent();login()}}
 function delAll(){var m=gel('gdm'),u=auth.currentUser;if(!u)return;m.textContent='Видалення…';m.className='su';
  var ref=db.collection('users').doc(u.uid);
  ref.delete().then(function(){return u.delete()}).then(function(){wipe()}).catch(function(e){var c=e&&e.code||'';
