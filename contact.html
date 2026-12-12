@@ -13,9 +13,8 @@ textarea{min-height:130px;resize:vertical}
 #st{font-size:14px;color:#3f5a1f;min-height:20px;margin-top:10px}</style></head><body>
 <p><a href="./">← До застосунку</a> · <a href="privacy.html">Конфіденційність</a> · <a href="terms.html">Умови</a></p>
 <h1>Зв'язок з оператором</h1>
-<div class="note">Тимчасові контактні дані для тестування. Перед публічним запуском їх буде замінено на справжні.</div>
-<p>З питань щодо ваших даних (доступ, виправлення, видалення), помилок у матеріалах чи співпраці напишіть нам.</p>
-<div class="ct"><div>Електронна пошта: <a id="cm" href="#"></a></div><div>Телефон: <a id="cp" href="#"></a></div></div>
+<p>З питань щодо ваших даних (доступ, виправлення, видалення), помилок у матеріалах, пропозицій чи співпраці напишіть або зателефонуйте нам. Зазвичай відповідаємо протягом кількох днів.</p>
+<div class="ct"><div>Telegram / WhatsApp: <a href="https://t.me/+380500148087" target="_blank" rel="noopener">Telegram</a> · <a href="https://wa.me/380500148087" target="_blank" rel="noopener">WhatsApp</a></div><div>Електронна пошта: <a id="cm" href="#"></a></div><div>Телефон: <a id="cp" href="#"></a></div></div>
 <h2>Форма звернення</h2>
 <form class="card" id="f" autocomplete="off">
 <label for="n">Ім'я</label><input id="n" placeholder="Як до вас звертатися">
@@ -27,9 +26,9 @@ textarea{min-height:130px;resize:vertical}
 </form>
 <p style="font-size:13px;color:#555">Кнопки відкривають вашу поштову програму або месенджер із готовим текстом; повідомлення надсилаєте ви самі. Ми не зберігаємо текст цієї форми на сервері.</p>
 <script>
-var CONTACT={email:'contact@example.com',phone:'+380 00 000 00 00',tel:'+380000000000',telegram:'mei_support_placeholder',whatsapp:'380000000000'};
+var CONTACT={email:'',phone:'+380 50 014 80 87',tel:'+380500148087',telegram:'+380500148087',whatsapp:'380500148087'};
 var $=function(i){return document.getElementById(i)};
-$('cm').textContent=CONTACT.email;$('cm').href='mailto:'+CONTACT.email;$('cp').textContent=CONTACT.phone;$('cp').href='tel:'+CONTACT.tel;
+if(CONTACT.email){$('cm').textContent=CONTACT.email;$('cm').href='mailto:'+CONTACT.email}else{$('cm').parentNode.hidden=true;$('bm').hidden=true}$('cp').textContent=CONTACT.phone;$('cp').href='tel:'+CONTACT.tel;
 function txt(){var n=$('n').value.trim(),e=$('e').value.trim(),m=$('m').value.trim();return 'Тема: '+$('t').value+'\n'+(n?'Ім\'я: '+n+'\n':'')+(e?'Контакт для відповіді: '+e+'\n':'')+'\n'+m}
 function chk(){if(!$('m').value.trim()){$('st').textContent='Напишіть текст повідомлення.';return false}return true}
 $('bm').onclick=function(){if(!chk())return;location.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('Military English Instructor: '+$('t').value)+'&body='+encodeURIComponent(txt())};
