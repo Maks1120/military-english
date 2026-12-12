@@ -361,3 +361,6 @@ button.specgame{width:auto;flex:none;margin-left:auto;padding:10px 16px;font-siz
 .lang button svg{display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .lang button.on{opacity:1;border-color:var(--acc)}
 @media(max-width:560px){.lang{gap:2px}.lang button{padding:2px}.lang button svg{width:20px;height:14px}header{gap:8px}}
+
+.bconf{margin-top:10px;border:1.5px solid #e0a800;border-radius:12px;padding:10px;background:rgba(224,168,0,.1)}.bconf h4{margin:0 0 6px;font-size:14px}
+.bcr{padding:8px 0;border-top:1px solid var(--line)}.bcr:first-of-type{border-top:0}.bcr b{display:block;font-size:16px}.bcr .mute{color:var(--mute)}
