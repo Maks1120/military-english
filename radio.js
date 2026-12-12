@@ -3,20 +3,20 @@
 (function(){
 'use strict';
 var SC=[
- {t:'Викличте «Сокіл-Один» і перевірте зв\'язок.',b:['Falcon One','this is','Falcon Two','radio check','over'],x:['out']},
- {t:'Ви «Сокіл-Один». Відповідайте на перевірку зв\'язку: чуєте чітко й гучно.',b:['Falcon Two','this is','Falcon One','I read you loud and clear','over'],x:['out']},
+ {t:'Ви — Falcon Two. Викличте Falcon One і перевірте зв\'язок.',b:['Falcon One','this is','Falcon Two','radio check','over'],x:['out']},
+ {t:'Ви — Falcon One. Falcon Two викликає вас на перевірку зв\'язку. Відповідайте: чуєте чітко й гучно.',b:['Falcon Two','this is','Falcon One','I read you loud and clear','over'],x:['out']},
  {t:'Ви не розчули. Попросіть повторити останнє повідомлення.',b:['Say again','your last message','over'],x:['out','wilco']},
  {t:'Ви отримали й зрозуміли повідомлення, розмову закінчено.',b:['Message received','out'],x:['over']},
  {t:'Отримали наказ і виконаєте його. Закінчіть зв\'язок.',b:['Order received','wilco','out'],x:['over']},
- {t:'Попросіть співрозмовника зачекати, і завершіть передачу.',b:['Falcon Two','this is','Falcon One','wait','out'],x:['over','say again']},
- {t:'Доповідь: бачите два танки, вони рухаються на північ.',b:['Falcon One','this is','Falcon Two','contact','two tanks','moving north','over'],x:['out','radio check']},
- {t:'Запит евакуації: один важкий поранений.',b:['Medic One','this is','Alpha Two','request casevac','one urgent casualty','over'],x:['out','radio check']},
- {t:'Попередьте всіх про заглушення й змініть частоту.',b:['All stations','this is','Falcon One','jamming','switch to alternate frequency','over'],x:['out','wilco']},
+ {t:'Ви — Falcon One. Falcon Two просить дані. Попросіть зачекати й завершіть передачу.',b:['Falcon Two','this is','Falcon One','wait','out'],x:['over','say again']},
+ {t:'Ви — Falcon Two. Доповідайте Falcon One: бачите два танки, вони рухаються на північ.',b:['Falcon One','this is','Falcon Two','contact','two tanks','moving north','over'],x:['out','radio check']},
+ {t:'Ви — Alpha Two. Запросіть у Medic One евакуацію: один важкий поранений.',b:['Medic One','this is','Alpha Two','request casevac','one urgent casualty','over'],x:['out','radio check']},
+ {t:'Ви — Falcon One. Попередьте всі станції про заглушення й змініть частоту.',b:['All stations','this is','Falcon One','jamming','switch to alternate frequency','over'],x:['out','wilco']},
  {t:'Виправте помилку в координатах.',b:['Correction','grid four zero five three zero three','over'],x:['out','wilco']},
- {t:'Донесення: противник відходить, втрат немає.',b:['Falcon One','this is','Falcon Two','situation report','enemy withdrawing','no casualties','over'],x:['out','say again']},
- {t:'Доповідь: ви на місці, чекаєте відповіді командира.',b:['Falcon One','this is','Falcon Two','in position','standing by','over'],x:['out','wilco']},
- {t:'Підтвердьте отримання наказу й попросіть підтвердження у відповідь.',b:['Falcon Two','this is','Falcon One','acknowledge','over'],x:['out','wilco']},
- {t:'Попросіть ретранслювати повідомлення на Альфу.',b:['Falcon Three','this is','Falcon One','relay to Alpha','over'],x:['out','wilco']}
+ {t:'Ви — Falcon Two. Донесіть Falcon One: противник відходить, втрат немає.',b:['Falcon One','this is','Falcon Two','situation report','enemy withdrawing','no casualties','over'],x:['out','say again']},
+ {t:'Ви — Falcon Two. Доповідайте Falcon One: ви на місці, очікуєте.',b:['Falcon One','this is','Falcon Two','in position','standing by','over'],x:['out','wilco']},
+ {t:'Ви — Falcon One. Вимагайте від Falcon Two підтвердити отримання наказу.',b:['Falcon Two','this is','Falcon One','acknowledge','over'],x:['out','wilco']},
+ {t:'Ви — Falcon One. Попросіть Falcon Three ретранслювати повідомлення на Alpha.',b:['Falcon Three','this is','Falcon One','relay to Alpha','over'],x:['out','wilco']}
 ];
 var NATO={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu','0':'Zero','1':'One','2':'Two','3':'Three','4':'Four','5':'Five','6':'Six','7':'Seven','8':'Eight','9':'Niner'};
 var CODES=['TANK','B7K','FOX 21','RADIO','DRONE','GRID 305','ALPHA 9','CAMP','MEDIC','BRIDGE','H44','NORTH','SIGNAL','ROUTE 66','QUICK'];
