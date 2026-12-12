@@ -144,7 +144,7 @@ function typ(po){var q=po?shuffle(po.list):pick(15),i=0,score=0,tried={},first=0
 /* ---------- list ---------- */
 function listSw(a){return '<div class="sw"><button class="swb'+(a==='w'?' on':'')+'" id="sw1">Слова</button><button class="swb'+(a==='i'?' on':'')+'" id="sw2">Неправильні дієслова</button></div>'}
 function listSwBind(){var s1=$('#sw1'),s2=$('#sw2');if(s1)s1.onclick=function(){go('list')};if(s2)s2.onclick=function(){go('irr')}}
-function list(){var h=listSw('w')+'<div id="lsum" style="margin-bottom:12px">'+sum()+'</div><input class="inp search" id="q" placeholder="Пошук: англійською або українською" style="font-size:20px;text-align:left"><div id="out"></div>';$('#main').innerHTML=h;listSwBind();
+function list(){var h=listSw('w')+'<div style="margin:0 0 12px"><button class="btn sm pri" id="ladd">+ Додати слова списком</button></div><div id="lsum" style="margin-bottom:12px">'+sum()+'</div><input class="inp search" id="q" placeholder="Пошук: англійською або українською" style="font-size:20px;text-align:left"><div id="out"></div>';$('#main').innerHTML=h;listSwBind();$('#ladd').onclick=function(){go('add')};
   function draw(){var f=norm($('#q').value),fu=$('#q').value.toLowerCase().trim(),o='',last=-1,n=0;
     W.forEach(function(w){if(S.topic!=='all'&&w.t!=S.topic)return;if(!okSt(w))return;if(fu&&!((f&&norm(w.en).indexOf(f)>=0)||ukn(w.uk).indexOf(ukn(fu))>=0))return;
       if(w.t!==last){if(last>=0)o+='</div>';o+='<div class="list" style="margin-bottom:16px"><div class="th">'+esc(T[w.t].en)+' / '+esc(T[w.t].uk)+'</div>';last=w.t}
@@ -450,6 +450,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.40',VDATE='2026-12-09';window.MEIVER=VER;var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.41',VDATE='2026-12-09';window.MEIVER=VER;var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
