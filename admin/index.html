@@ -109,6 +109,7 @@ function parseImp(t){var m={};t=t.trim();if(!t)return m;try{var j=JSON.parse(t),
 $('imp').onclick=function(){$('imsg').textContent='';$('idlg').showModal()};$('icl').onclick=function(){$('idlg').close()};
 $('ifile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('itxt').value=r.result};r.readAsText(f)};
 $('iok').onclick=function(){var m=parseImp($('itxt').value),n=Object.keys(m).length;if(!n){$('imsg').textContent='Не знайдено жодного збігу за UID. Переконайтеся, що скопійовано колонку User UID.';return}AM=Object.assign(AM,m);try{localStorage.setItem('mei_auth_map',JSON.stringify(AM))}catch(e){}$('imsg').textContent='Імпортовано: '+n;ROWS=ROWS.map(function(r){return r});load()};
+['dlg','idlg'].forEach(function(id){var d=$(id);d.addEventListener('click',function(e){var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})});
 $('gout').onclick=function(){auth.signOut()};$('rl').onclick=load;$('csv').onclick=csv;$('q').oninput=draw;$('dclose').onclick=function(){$('dlg').close()};
 $('ch5').onclick=function(e){var h=e.target.closest('.hb[data-id]');if(h)detail(h.dataset.id)};
 $('tb').onclick=function(e){var th=e.target.closest('th[data-k]');if(th){var k=th.dataset.k;SORT=SORT.k===k?{k:k,d:-SORT.d}:{k:k,d:(k==='n'||k==='tr'||k==='v'||k==='l'||k==='pf')?1:-1};draw();return}var tr=e.target.closest('tr.u');if(tr)detail(tr.dataset.id)};
