@@ -349,3 +349,8 @@ button.specgame{width:auto;flex:none;margin-left:auto;padding:10px 16px;font-siz
 .lsw{display:flex;gap:6px;padding:4px 12px 8px}
 .lsw button{flex:1;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:center}
 .lsw button.on{background:var(--acc);color:var(--bg);border-color:transparent}
+
+/* v3.40 bulk add */
+.bulkc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}.bulkc h3{margin:0 0 4px;font-size:17px}
+.bprev{margin:8px 0;font-size:14px;color:var(--mute)}.bprev.bad{color:#b3261e}
+@media(max-width:560px){#mine .li.plain:not(.ed){display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#mine .li.plain:not(.ed)>span:first-child{display:none}#mine .li.plain:not(.ed)>b{flex:0 1 auto;word-break:normal;overflow-wrap:anywhere}#mine .li.plain:not(.ed)>span:nth-child(3){flex:1 1 100px}#mine .li.plain:not(.ed)>.row{flex:1 0 100%;justify-content:flex-start}}
