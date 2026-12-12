@@ -58,7 +58,7 @@ $('#status').onchange=function(e){S.status=e.target.value;save(SKEY,S);doGo(S.mo
 var rs=0;$('#reset').onclick=function(){var b=$('#reset');if(!rs){rs=1;b.textContent='Натисніть ще раз, щоб скинути прогрес';setTimeout(function(){rs=0;b.textContent='Скинути прогрес'},3000)}else{rs=0;b.textContent='Скинути прогрес';P={};try{localStorage.setItem('milen_reset_v1'+TRK,String(Date.now()))}catch(e){}save(KEY,P);stat();doGo(S.mode)}};
 document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.onclick=function(){closeMenu();go(b.dataset.m)}});
 document.querySelectorAll('#menu [data-trk]').forEach(function(b){var t=b.dataset.trk?'_'+b.dataset.trk:'';b.classList.toggle('on',t===TRK);b.onclick=function(){if(t===TRK){closeMenu();return}try{localStorage.setItem('milen_last',b.dataset.trk||'gen');if(b.dataset.trk)localStorage.setItem('milen_track',b.dataset.trk);else localStorage.removeItem('milen_track')}catch(e){}location.reload()}});
-var md=$('#mdrone');if(md)md.hidden=TRK!=='_uav';var mk=$('#mmedkit');if(mk)mk.hidden=TRK!=='_med';
+var md=$('#mdrone');if(md)md.hidden=TRK!=='_uav';var mk=$('#mmedkit');if(mk)mk.hidden=TRK!=='_med';var mr=$('#mradio');if(mr)mr.hidden=TRK!=='_comm';
 function closeMenu(){var m=$('#menu'),b=$('#burger');if(m){m.hidden=true;b.setAttribute('aria-expanded','false')}}
 $('#burger').onclick=function(e){e.stopPropagation();var m=$('#menu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',o?'true':'false')};
 document.addEventListener('click',function(e){if(!e.target.closest('.mw'))closeMenu()});
@@ -77,9 +77,9 @@ window.addEventListener('popstate',function(){if(history.state&&history.state.me
  if(document.querySelector('#menu.open,#menu:not([hidden])')&&0){}
  goBack();try{history.pushState({mei:'app'},'')}catch(e){}})}catch(e){}
 function doGo(m){S.mode=m;save(SKEY,S);document.querySelectorAll('#tabs button[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});var bu=$('#burger');if(bu)bu.classList.toggle('on',!!$('#menu button.on'));
-  $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit'||m==='hub')?'none':'';
-  $('#bar').style.display=(m==='add'||m==='home'||m==='hub'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit')?'none':'';
-  cleanup();cleanup=function(){};({medkit:function(){if(window.MEIMed)window.MEIMed.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},drone:function(){if(window.MEIGame)window.MEIGame.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},grammar:grammar,home:home,hub:hub,cards:cards,quiz:quiz,match:match,type:typ,list:list,add:add,sent:sentSets,listen:listenSets,irr:irregular,errors:errors})[m]()}
+  $('#dir').parentNode.style.display=(m==='match'||m==='list'||m==='type'||m==='add'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit'||m==='radio'||m==='hub')?'none':'';
+  $('#bar').style.display=(m==='add'||m==='home'||m==='hub'||m==='grammar'||m==='sent'||m==='listen'||m==='irr'||m==='errors'||m==='drone'||m==='medkit'||m==='radio')?'none':'';
+  cleanup();cleanup=function(){};({radio:function(){if(window.MEIRadio)window.MEIRadio.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},medkit:function(){if(window.MEIMed)window.MEIMed.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},drone:function(){if(window.MEIGame)window.MEIGame.open(API);else $('#main').innerHTML='<p>Гра недоступна.</p>'},grammar:grammar,home:home,hub:hub,cards:cards,quiz:quiz,match:match,type:typ,list:list,add:add,sent:sentSets,listen:listenSets,irr:irregular,errors:errors})[m]()}
 var cleanup=function(){};
 var API={$:$,esc:esc,shuffle:shuffle,playA:playA,speak:speak,mark:mark,words:function(){return W},home:function(){go('home')},setCleanup:function(f){cleanup=f}};
 function empty(){$('#main').innerHTML='<div class="res"><div class="big">Немає слів</div><p>У цій вибірці слів немає. Змініть тему або статус зверху (наприклад, «Усі слова»).</p></div>'}
@@ -373,7 +373,7 @@ function hub(){var cur=LAST==='gen'||(!LAST&&!TRK)?'':LAST,all=['','uav','med','
   $('#main').innerHTML=dirBlock()+(LAST?'<section class="hub"><div class="hs">Твій прогрес за напрямами</div><div class="pgrid">'+all.map(progCard).join('')+'</div></section>':'')+mainHtml();
   document.querySelectorAll('.pcard').forEach(function(b){b.onclick=function(){pickDir(b.dataset.c)}});bindDir();bindMain()}
 function bindDir(){var dg=$('#dgen');if(dg)dg.onclick=function(){pickDir('')};document.querySelectorAll('.dchip').forEach(function(b){b.onclick=function(){if(b.dataset.p){pickDir(b.dataset.p)}else{var n=$('#dnote');if(n)n.textContent='Напрямок «'+b.textContent.replace('скоро','').trim()+'» у підготовці. Зараз доступні загальна англійська, безпілотні системи, тактична медицина та зв\'язок.'}}});}
-var SPECG={uav:['drone','Конструктор дронів','Зберіть FPV-дрон, називаючи деталі англійською.'],med:['medkit','Збери свою аптечку','Build your first aid kit: складіть аптечку й вивчіть назви.']};
+var SPECG={uav:['drone','Конструктор дронів','Зберіть FPV-дрон, називаючи деталі англійською.'],med:['medkit','Збери свою аптечку','Build your first aid kit: складіть аптечку й вивчіть назви.'],comm:['radio','Радіообмін','Складайте радіоповідомлення за процедурою й диктуйте коди за алфавітом НАТО.']};
 function genHead(){return '<section class="spec"><div class="spech"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s['brodie-helmet']||'')+'</svg><div><span class="dst">Напрям</span><h2>Загальновійськова англійська</h2><span class="spd">Базова лексика для всіх: звання, підрозділи, зброя, накази, зв\'язок.</span></div></div></section>'}
 function specHead(){var c=TRK.slice(1),p=profOf(c),g=SPECG[c];
   return '<section class="spec"><div class="spech"><svg class="sci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s[p[3]]||'')+'</svg><div class="spt"><span class="dst">Напрям</span><h2>'+p[1]+'</h2><span class="spd">Слова, тексти й вправи за твоєю спеціальністю.</span></div>'+
@@ -461,6 +461,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.45',VDATE='2026-12-12';window.MEIVER=VER;var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.46',VDATE='2026-12-12';window.MEIVER=VER;var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
