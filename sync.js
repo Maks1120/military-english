@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var KEYS=['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_grammar_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_irr_v1','milen_irrd_v1','milen_reset_v1'];
-['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_reset_v1'].forEach(function(k){KEYS.push(k+'_uav')});
+['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_reset_v1'].forEach(function(k){KEYS.push(k+'_uav');KEYS.push(k+'_med')});
 var TSK='milen_ts_v1',LWW={"milen_settings_v1":1};
 var ts={};try{ts=JSON.parse(localStorage.getItem(TSK)||'{}')||{}}catch(e){}
 var _set=Storage.prototype.setItem,applying=false,timer=null,user=null,busy=false,db=null,auth=null,ready=false;
@@ -30,12 +30,15 @@ function merge(rd,rt){var out={};
 function status(t,err){var e=document.getElementById('syncst');if(e){e.textContent=t;e.className=err?'err':''}var c=document.getElementById('acc');if(c){c.dataset.st=err?'err':/^(Синхронізація|Вхід)/.test(t)?'busy':'ok';c.title=(user?(user.email||'Обліковий запис')+(t?' · '+t:''):'Не авторизовано · натисніть, щоб увійти')}}
 function ui(){var a=document.getElementById('acct');if(!a)return;a.hidden=false;var i=document.getElementById('gin'),o=document.getElementById('gout'),u=document.getElementById('syncu');
  i.hidden=!!user;o.hidden=!user;u.hidden=!user;if(user)u.textContent=(user.displayName?user.displayName+' · ':'')+(user.email||'акаунт');var dl=gel('gdel');if(dl)dl.hidden=!user;if(!user){var dc=gel('gdc');if(dc)dc.hidden=true}if(!user)status('');var c=document.getElementById('acc');if(c){c.hidden=false;c.className='acc'+(user?' in':'');var nm=user?(user.displayName||user.email||'?'):'';c.querySelector('.av').innerHTML=user?(user.photoURL?'<img alt="" referrerpolicy="no-referrer" src="'+esc2(user.photoURL)+'">':'<b>'+nm.trim().charAt(0).toUpperCase().replace(/[<>&]/g,'?')+'</b>'):'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>';c.querySelector('.am').textContent=user?(user.displayName||user.email||'акаунт'):'Увійти';c.onclick=function(ev){ev.stopPropagation();var p=gel('accm');if(p)p.hidden=!p.hidden}}}
+function profile(ref,d){try{if(sessionStorage.getItem('mei_pf'))return;sessionStorage.setItem('mei_pf','1')}catch(e){return}
+ var now=Date.now(),day=new Date(now).toISOString().slice(0,10),o={p:{e:user.email||'',n:user.displayName||'',v:window.MEIVER||'',l:(function(){try{return localStorage.getItem('milen_lang')||'uk'}catch(e){return 'uk'}})(),tr:(function(){try{return localStorage.getItem('milen_last')||''}catch(e){return ''}})(),ls:now,fs:(d&&d.p&&d.p.fs)||now,pf:/iPhone|iPad|Android/i.test(navigator.userAgent)?'mobile':'desktop'},a:{}};
+ o.a[day]=firebase.firestore.FieldValue.increment(1);return ref.set(o,{merge:true}).catch(function(){})}
 function sync(reload){if(!user||busy||!db)return;busy=true;status('Синхронізація…');
  var ref=db.collection('users').doc(user.uid);
  ref.get().then(function(snap){var d=snap.exists?snap.data():{},rd=d.d||{},rt=d.t||{},m=merge(rd,rt),chL=false,chR=false,k;
   KEYS.forEach(function(k){if(m[k]===undefined)return;var cur=pj(localStorage.getItem(k));if(canon(cur)!==canon(m[k]))chL=true;if(canon(pj(rd[k]))!==canon(m[k]))chR=true});
   var nd={},nt={};KEYS.forEach(function(k){if(m[k]!==undefined){nd[k]=JSON.stringify(m[k]);nt[k]=Math.max(ts[k]||0,rt[k]||0)||Date.now()}});
-  var rc=d.c,lc=locConsent(),nc=(lc&&(!rc||rc.v!==lc.v))?lc:rc,obj={d:nd,t:nt,u:Date.now()};if(nc)obj.c=nc;var p=(chR||!snap.exists||nc!==rc)?ref.set(obj):Promise.resolve();
+  var rc=d.c,lc=locConsent(),nc=(lc&&(!rc||rc.v!==lc.v))?lc:rc,obj={d:nd,t:nt,u:Date.now()};if(nc)obj.c=nc;var p=(chR||!snap.exists||nc!==rc)?ref.set(obj,{merge:true}):Promise.resolve();p=p.then(function(){return profile(ref,d)});
   return p.then(function(){if(chL&&reload){applying=true;try{KEYS.forEach(function(k){if(nd[k]!==undefined){_set.call(localStorage,k,nd[k])}});_set.call(localStorage,TSK,JSON.stringify(nt))}finally{applying=false}
     var last=+(sessionStorage.getItem('mei_rl')||0);if(Date.now()-last>15000){sessionStorage.setItem('mei_rl',String(Date.now()));location.reload();return}}
    var t=new Date();status('Синхронізовано '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2))})

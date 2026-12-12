@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>MEI · Адмін-панель</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--fg:#1d2318;--mute:#6b7260;--line:#dcdacf;--acc:#4a5a2a;--acc2:#8a9a54;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#14170f;--card:#1d2216;--fg:#e8ead9;--mute:#9aa086;--line:#2f3624;--acc:#a9bf6a;--acc2:#6f8236;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:20px;margin:0;flex:1}h2{font-size:15px;margin:0 0 8px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:8px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--bg);border-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{color:var(--mute);font-size:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}input[type=search]{flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:860px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{cursor:pointer;color:var(--mute);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--card)}tr.u:hover{background:rgba(127,140,80,.12);cursor:pointer}
+.num{text-align:right}.mute{color:var(--mute)}.err{color:var(--bad)}.pill{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--line);font-size:12px}
+#gate{max-width:420px;margin:12vh auto;text-align:center}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+svg text{fill:var(--mute);font-size:10px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);max-width:min(640px,94vw);width:100%}dialog::backdrop{background:rgba(0,0,0,.5)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--mute)}dd{margin:0}
+</style></head><body><div class="wrap">
+<div id="gate" class="card"><h1>MEI · Адмін-панель</h1><p class="mute">Доступ лише для адміністратора. Увійдіть адміністративним акаунтом Google.</p><button class="pri" id="gin">Увійти через Google</button><p id="gmsg" class="err"></p></div>
+<div id="app" hidden>
+<header><h1>MEI · Адмін-панель</h1><span class="mute" id="who"></span><button id="rl">Оновити</button><button id="csv">CSV</button><button id="gout">Вийти</button></header>
+<div id="msg"></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid2"><div class="card"><h2>Сесії за 30 днів</h2><div id="ch1"></div></div><div class="card"><h2>Нові користувачі за 30 днів</h2><div id="ch2"></div></div></div>
+<div class="card"><h2>Користувачі</h2><div class="tools"><input type="search" id="q" placeholder="Пошук за іменем або поштою"></div><div class="tw"><table id="tb"></table></div></div>
+</div>
+<dialog id="dlg"><div id="dbody"></div><p style="text-align:right"><button id="dclose">Закрити</button></p></dialog>
+</div>
+<script src="../vendor/firebase-app-compat.js"></script><script src="../vendor/firebase-auth-compat.js"></script><script src="../vendor/firebase-firestore-compat.js"></script><script src="../vendor/firebase-app-check-compat.js"></script><script src="../fb-config.js"></script>
+<script>
+(function(){
+var ADMIN='maksim.odinbox@gmail.com',$=function(i){return document.getElementById(i)};
+var RULES="match /users/{uid} {\n  allow read: if request.auth != null && request.auth.token.email_verified == true\n    && request.auth.token.email.lower() == 'maksim.odinbox@gmail.com';\n}";
+firebase.initializeApp(window.FBCFG);
+try{if(window.FBCFG.appCheckKey&&firebase.appCheck)firebase.appCheck().activate(window.FBCFG.appCheckKey,true)}catch(e){}
+var auth=firebase.auth(),db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true,merge:true});
+var ROWS=[],SORT={k:'ls',d:-1};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pj(s){try{return typeof s==='string'?JSON.parse(s):s}catch(e){return null}}
+function dt(t){if(!t)return '—';var d=new Date(t);return d.toLocaleDateString('uk-UA')+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}
+function ago(t){if(!t)return '—';var m=(Date.now()-t)/6e4;return m<60?Math.round(m)+' хв':m<1440?Math.round(m/60)+' год':Math.round(m/1440)+' дн'}
+function trk(d,suf){var P=pj(d['milen_progress_v1'+suf])||{},st=0,dn=0,ans=0;Object.keys(P).forEach(function(k){var p=P[k]||{},n=(p.ok||0)+(p.bad||0);if(n>0)st++;if((p.b||0)>=3)dn++;ans+=n});
+ var D=pj(d['milen_daily_v1'+suf])||{};return{started:st,done:dn,ans:ans,streak:D.streak||0,today:D.n||0}}
+function build(id,x){var d=x.d||{},p=x.p||{},a=x.a||{},g=trk(d,''),u=trk(d,'_uav'),m=trk(d,'_med'),gr=pj(d['milen_grammar_v1'])||{},cu=pj(d['milen_custom_v1'])||[];
+ var days=Object.keys(a),now=Date.now(),s30=0,s7=0;days.forEach(function(k){var t=Date.parse(k+'T12:00:00Z'),age=(now-t)/864e5;if(age<=30)s30+=a[k];if(age<=7)s7+=a[k]});
+ var ls=p.ls||x.u||0;return{id:id,e:p.e||'',n:p.n||'',v:p.v||'',l:p.l||'',tr:p.tr||'',pf:p.pf||'',fs:p.fs||0,ls:ls,u:x.u||0,s30:s30,s7:s7,a:a,g:g,uav:u,med:m,
+  done:g.done+u.done+m.done,ans:g.ans+u.ans+m.ans,streak:Math.max(g.streak,u.streak,m.streak),gram:Object.keys(gr).length,cust:cu.length,consent:x.c&&x.c.t||0,cv:x.c&&x.c.v||''}}
+function load(){$('msg').innerHTML='<p class="mute">Завантаження…</p>';
+ db.collection('users').get().then(function(sn){ROWS=[];sn.forEach(function(doc){ROWS.push(build(doc.id,doc.data()))});$('msg').innerHTML='';draw()}).catch(function(e){
+  $('msg').innerHTML='<div class="card"><b class="err">Не вдалося прочитати користувачів ('+esc(e.code||e.message)+')</b><p>Імовірно, у правилах Firestore немає дозволу на читання для адміністратора. У Firebase Console → Firestore → Rules додайте всередині <code>match /databases/{database}/documents</code>:</p><pre>'+esc(RULES)+'</pre><p class="mute">Блок <code>match /users/{uid}</code> може вже існувати: тоді додайте рядок <code>allow read: if …</code> до нього, а не другий блок. Після «Publish» натисніть «Оновити».</p></div>'})}
+function svgBars(vals,labels,color){var w=520,h=130,mx=Math.max.apply(null,vals.concat([1])),bw=w/vals.length,o='<svg viewBox="0 0 '+w+' '+(h+18)+'" width="100%" role="img">';
+ vals.forEach(function(v,i){var bh=v/mx*(h-14);o+='<rect x="'+(i*bw+1)+'" y="'+(h-bh)+'" width="'+(bw-2)+'" height="'+bh+'" rx="2" fill="'+color+'"><title>'+labels[i]+': '+v+'</title></rect>'});
+ o+='<text x="0" y="'+(h+12)+'">'+labels[0].slice(5)+'</text><text x="'+w+'" y="'+(h+12)+'" text-anchor="end">'+labels[labels.length-1].slice(5)+'</text><text x="'+w+'" y="9" text-anchor="end">макс. '+mx+'</text></svg>';return o}
+function draw(){var now=Date.now(),D=864e5,tot=ROWS.length,act=function(n){return ROWS.filter(function(r){return now-r.ls<n*D}).length};
+ var done=ROWS.reduce(function(s,r){return s+r.done},0),ans=ROWS.reduce(function(s,r){return s+r.ans},0),new7=ROWS.filter(function(r){return r.fs&&now-r.fs<7*D}).length,s30=ROWS.reduce(function(s,r){return s+r.s30},0);
+ var K=[['Користувачів',tot],['Активні 24 год',act(1)],['Активні 7 днів',act(7)],['Активні 30 днів',act(30)],['Нові за 7 днів',new7],['Сесій за 30 днів',s30],['Слів вивчено (усього)',done],['Відповідей (усього)',ans]];
+ $('kpis').innerHTML=K.map(function(k){return'<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join('');
+ var labs=[],ss=[],nn=[];for(var i=29;i>=0;i--){var d=new Date(now-i*D).toISOString().slice(0,10);labs.push(d);var s=0,n=0;ROWS.forEach(function(r){s+=r.a[d]||0;if(r.fs&&new Date(r.fs).toISOString().slice(0,10)===d)n++});ss.push(s);nn.push(n)}
+ $('ch1').innerHTML=svgBars(ss,labs,'var(--acc2)');$('ch2').innerHTML=svgBars(nn,labs,'var(--acc)');
+ var q=$('q').value.toLowerCase().trim(),R=ROWS.filter(function(r){return!q||(r.e+' '+r.n).toLowerCase().indexOf(q)>=0||r.id.indexOf(q)>=0});
+ R.sort(function(a,b){var x=a[SORT.k],y=b[SORT.k];if(typeof x==='string')return SORT.d*x.localeCompare(y);return SORT.d*((x||0)-(y||0))});
+ var C=[['n','Користувач'],['fs','Перший вхід'],['ls','Остання активність'],['s30','Сесії 30 д'],['done','Вивчено слів'],['ans','Відповідей'],['streak','Серія'],['tr','Напрям'],['v','Версія'],['l','Мова'],['pf','Пристрій']];
+ $('tb').innerHTML='<thead><tr>'+C.map(function(c){return'<th data-k="'+c[0]+'">'+c[1]+(SORT.k===c[0]?(SORT.d>0?' ▲':' ▼'):'')+'</th>'}).join('')+'</tr></thead><tbody>'+R.map(function(r){
+  return'<tr class="u" data-id="'+esc(r.id)+'"><td><b>'+esc(r.n||r.e||'(немає даних)')+'</b><br><span class="mute">'+esc(r.e||r.id.slice(0,10)+'…')+'</span></td><td>'+(r.fs?new Date(r.fs).toLocaleDateString('uk-UA'):'—')+'</td><td>'+ago(r.ls)+'<br><span class="mute">'+dt(r.ls)+'</span></td><td class="num">'+r.s30+'</td><td class="num">'+r.done+'</td><td class="num">'+r.ans+'</td><td class="num">'+r.streak+'</td><td>'+esc(r.tr||'—')+'</td><td>'+esc(r.v||'—')+'</td><td>'+esc(r.l||'—')+'</td><td>'+esc(r.pf||'—')+'</td></tr>'}).join('')+'</tbody>'}
+function detail(id){var r=ROWS.filter(function(x){return x.id===id})[0];if(!r)return;
+ function t(n,o){return'<tr><td>'+n+'</td><td class="num">'+o.started+'</td><td class="num">'+o.done+'</td><td class="num">'+o.ans+'</td><td class="num">'+o.streak+'</td></tr>'}
+ $('dbody').innerHTML='<h2>'+esc(r.n||r.e||r.id)+'</h2><dl><dt>Пошта</dt><dd>'+esc(r.e||'—')+'</dd><dt>UID</dt><dd style="word-break:break-all">'+esc(r.id)+'</dd><dt>Перший вхід</dt><dd>'+dt(r.fs)+'</dd><dt>Остання активність</dt><dd>'+dt(r.ls)+'</dd><dt>Остання синхронізація</dt><dd>'+dt(r.u)+'</dd><dt>Сесій 7 / 30 днів</dt><dd>'+r.s7+' / '+r.s30+'</dd><dt>Версія · мова · пристрій</dt><dd>'+esc(r.v||'—')+' · '+esc(r.l||'—')+' · '+esc(r.pf||'—')+'</dd><dt>Згода з умовами</dt><dd>'+(r.consent?dt(r.consent)+' (v'+esc(r.cv)+')':'—')+'</dd><dt>Уроків граматики</dt><dd>'+r.gram+'</dd><dt>Власних слів</dt><dd>'+r.cust+'</dd></dl><h2 style="margin-top:12px">Прогрес за напрямами</h2><table style="min-width:0"><tr><th>Напрям</th><th>Розпочато</th><th>Вивчено</th><th>Відповідей</th><th>Серія</th></tr>'+t('Загальна',r.g)+t('БпС',r.uav)+t('Медицина',r.med)+'</table>'+(r.e?'':'<p class="mute">Профіль (пошта, імʼя) зʼявиться після того, як користувач відкриє версію 3.36 або новішу.</p>');
+ $('dlg').showModal()}
+function csv(){var H=['uid','email','name','first_seen','last_seen','sessions_7d','sessions_30d','learned','answers','streak','track','version','lang','platform'];
+ var L=[H.join(',')].concat(ROWS.map(function(r){return[r.id,r.e,r.n,r.fs?new Date(r.fs).toISOString():'',r.ls?new Date(r.ls).toISOString():'',r.s7,r.s30,r.done,r.ans,r.streak,r.tr,r.v,r.l,r.pf].map(function(v){return'"'+String(v).replace(/"/g,'""')+'"'}).join(',')}));
+ var b=new Blob(['﻿'+L.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mei-users.csv';document.body.appendChild(a);a.click();a.remove()}
+$('gin').onclick=function(){var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});$('gmsg').textContent='';auth.signInWithPopup(p).catch(function(e){if(/popup-blocked|operation-not-supported|cancelled-popup/.test(e.code||''))auth.signInWithRedirect(p);else if(e.code!=='auth/popup-closed-by-user')$('gmsg').textContent='Помилка входу: '+(e.code||e.message)})};
+$('gout').onclick=function(){auth.signOut()};$('rl').onclick=load;$('csv').onclick=csv;$('q').oninput=draw;$('dclose').onclick=function(){$('dlg').close()};
+$('tb').onclick=function(e){var th=e.target.closest('th[data-k]');if(th){var k=th.dataset.k;SORT=SORT.k===k?{k:k,d:-SORT.d}:{k:k,d:(k==='n'||k==='tr'||k==='v'||k==='l'||k==='pf')?1:-1};draw();return}var tr=e.target.closest('tr.u');if(tr)detail(tr.dataset.id)};
+auth.getRedirectResult().catch(function(e){$('gmsg').textContent='Помилка входу: '+(e.code||e.message)});
+auth.onAuthStateChanged(function(u){if(!u){$('gate').hidden=false;$('app').hidden=true;return}
+ var em=(u.email||'').toLowerCase();if(em!==ADMIN||!u.emailVerified){$('gmsg').textContent='Акаунт '+em+' не має доступу до адмін-панелі.';auth.signOut();return}
+ $('gate').hidden=true;$('app').hidden=false;$('who').textContent=em;load()});
+})();
+</script></body></html>
