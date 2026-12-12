@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 var KEYS=['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_grammar_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_irr_v1','milen_irrd_v1','milen_reset_v1'];
-['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_reset_v1'].forEach(function(k){KEYS.push(k+'_uav');KEYS.push(k+'_med');KEYS.push(k+'_comm');KEYS.push(k+'_arty');KEYS.push(k+'_recon')});
+['milen_progress_v1','milen_settings_v1','milen_custom_v1','milen_daily_v1','milen_pool_v1','milen_sent_v1','milen_listen_v1','milen_reset_v1'].forEach(function(k){KEYS.push(k+'_uav');KEYS.push(k+'_med');KEYS.push(k+'_comm');KEYS.push(k+'_arty');KEYS.push(k+'_recon');KEYS.push(k+'_ew')});
 var TSK='milen_ts_v1',LWW={"milen_settings_v1":1};
 var ts={};try{ts=JSON.parse(localStorage.getItem(TSK)||'{}')||{}}catch(e){}
 var _set=Storage.prototype.setItem,applying=false,timer=null,user=null,busy=false,db=null,auth=null,ready=false;
