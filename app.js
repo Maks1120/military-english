@@ -364,7 +364,7 @@ function dirBlock(){var gen=LAST==='gen';var SPL=!!LAST&&LAST!=='gen';
   PROF.map(function(p){var on=p[2]===1&&p[0]===LAST;return '<button class="dchip'+(on?' on':'')+(p[2]?'':' soon')+'" data-p="'+(p[2]?p[0]:'')+'"><svg class="ci" viewBox="0 0 512 512" aria-hidden="true">'+(window.ICONS.s[p[3]]||'')+'</svg>'+p[1]+(p[2]===2?' <small>гра</small>':p[2]?'':' <small>скоро</small>')+'</button>'}).join('')+'</div><div class="dnote" id="dnote"></div></div></div></section>'}
 var LAST=(function(){try{return localStorage.getItem('milen_last')||(TRK?TRK.slice(1):'')}catch(e){return ''}})();
 function pickDir(code){var cur=TRK?TRK.slice(1):'';try{localStorage.setItem('milen_last',code||'gen')}catch(e){}LAST=code||'gen';if(code===cur)go('home');else setTrack(code)}
-var SUMDEF={'':527,uav:134,med:124,comm:132,arty:152,recon:150,ew:150};
+var SUMDEF={'':784,uav:134,med:124,comm:132,arty:152,recon:150,ew:150};
 function sumOf(code){var d=null;try{d=JSON.parse(localStorage.getItem('milen_sum'+(code?'_'+code:'')))}catch(e){}if(!d)d={t:SUMDEF[code]||0,d:0};return d}
 function profOf(code){return code?PROF.filter(function(x){return x[0]===code})[0]:['','Загальновійськова англійська',1,'brodie-helmet']}
 function progCard(code){var d=sumOf(code),pc=d.t?Math.round(d.d/d.t*100):0,p=profOf(code),on=(LAST==='gen'?'':LAST)===code;
@@ -461,6 +461,6 @@ function offlineAudio(){var b=$('#offb');if(!b||!PWA)return;b.hidden=false;
   b.onclick=function(){b.disabled=true;b.textContent='Завантаження…';fetch('audio-list.json').then(function(r){return r.json()}).then(function(L){var n=0,k=0,fail=0;function next(){if(k>=L.length)return;var u='audio/'+L[k++];return fetch(u).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){n++;if(n%25===0||n===L.length)b.textContent='Завантажено '+n+' з '+L.length;return next()})}
     var w=[];for(var i=0;i<6;i++)w.push(next());Promise.all(w).then(function(){b.disabled=false;b.textContent=fail?'Готово, помилок: '+fail+'. Повторити':'Озвучку збережено офлайн ✓'})}).catch(function(){b.disabled=false;b.textContent='Не вдалося. Повторити'})}}
 offlineAudio();
-var VER='3.52',VDATE='2026-12-12';window.MEIVER=VER;var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
+var VER='3.53',VDATE='2026-12-12';window.MEIVER=VER;var ve=document.getElementById('ver');if(ve)ve.textContent='Версія '+VER+' · '+VDATE;
 var gt=document.getElementById('gate');if(gt&&typeof firebase==='undefined')gt.hidden=true;if(typeof firebase==='undefined'){var lg=document.querySelector('.lg');if(lg)lg.hidden=true}
 })();
